@@ -12,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -20,6 +22,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -72,6 +75,56 @@ public class LiveBoardController {
         Map.entry("BE", new BigDecimal("208.08"))
     );
 
+    // Held shares for live P&L tracking on the 2x Risk Desk
+    private static final Map<String, BigDecimal> HELD_SHARES = Map.of(
+        "MUU",  new BigDecimal("1744.226"),
+        "NVDU", new BigDecimal("166.651"),
+        "ETHD", new BigDecimal("84")
+    );
+
+    // Per-asset annualized IV assumptions used for 2x ETF volatility decay & 1-sigma ranges
+    private static final Map<String, Double> ANNUAL_VOL_BY_ASSET = Map.of(
+        "ETH-USD", 0.70,
+        "BTC-USD", 0.45,
+        "MU",      0.53,
+        "NVDA",    0.50
+    );
+
+    // Optional average cost basis for held positions (update with your actual broker fills)
+    private static final Map<String, BigDecimal> HELD_AVG_COST = Map.of(
+        "MUU",  new BigDecimal("13.39"),
+        "NVDU", new BigDecimal("46.27"),
+        "ETHD", new BigDecimal("50.32")
+    );
+
+    // Authoritative EPS fact sheet injected into council prompts so agents do not drift on units
+    private static final Map<String, String> FACT_SHEETS = Map.of(
+        "MU",      "MU Fact Sheet (as of Dec 2026): Trailing 4Q non-GAAP EPS ~$110.66 | FY27 Consensus EPS $175.05 (~4.3x fwd P/E at $760) | FY28 Consensus EPS $203.77 | FY29 Consensus EPS $194.68 | Non-GAAP GM ~87.0% (GAAP ~86.7%). Use ANNUALIZED FY27/FY28/FY29 EPS for forward multiples, NEVER single-quarter guidance ($43.50). Do NOT set unusable invalidation triggers like GM <50%.",
+        "NVDA",    "NVDA Fact Sheet (as of Dec 2026): FY27 ends Jan 2027 (FY27 Consensus EPS ~$9.65 is nearly trailing). Use FY28 Consensus EPS $16.62 (~8.5x fwd P/E at $142) as the forward multiple.",
+        "ETH-USD", "ETH-USD Crypto Fact Sheet (as of Dec 2026): Use LIVE spot price only; NO corporate EPS/P/E/buybacks. Label perp funding rate (8h OI-weighted), total OI, and options OI vs volume clearly. Do NOT treat cached risk-reversal (-7.7) as fresh.",
+        "BTC-USD", "BTC-USD Crypto Fact Sheet (as of Dec 2026): Use LIVE spot price only; NO corporate EPS/P/E/buybacks. Do NOT treat options max-pain ($52k) as a 30-day price magnet."
+    );
+
+    // Dated near-term catalysts scoped by ticker
+    private static final List<Map<String, String>> DATED_CATALYSTS = List.of(
+        Map.of("date", "2026-12-28", "tickers", "MU, MUU", "event", "MU ex-dividend ($0.15/sh)"),
+        Map.of("date", "2027-01-01", "tickers", "MU, MUU, NVDA, NVDU", "event", "Export Controls Modernization Act signing deadline"),
+        Map.of("date", "2027-01-18", "tickers", "ETH-USD, ETHD, ETHU", "event", "Stablecoin rules milestone"),
+        Map.of("date", "2027-01-26", "tickers", "ETH-USD, ETHD, ETHU", "event", "Ethereum Glamsterdam upgrade")
+    );
+
+    private List<Map<String, String>> filterCatalysts(String ticker) {
+        if (ticker == null || ticker.isBlank()) return DATED_CATALYSTS;
+        String u = ticker.trim().toUpperCase();
+        List<Map<String, String>> out = new ArrayList<>();
+        for (Map<String, String> c : DATED_CATALYSTS) {
+            if (c.get("tickers").toUpperCase().contains(u)) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
     // Rows 41-50 from your Robinhood Watchlist
     private static final List<Map<String, String>> LEVERAGED_WATCHLIST = List.of(
         Map.of("row", "41", "etf", "MUU",  "underlying", "MU",      "direction", "2x Long",  "ah", "YES", "spreadNote", "Hold 1,744.226 sh - $775 wall"),
@@ -96,6 +149,7 @@ public class LiveBoardController {
     public Map<String, Object> universe() {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("universe", props.getUniverse());
+        out.put("catalysts", DATED_CATALYSTS);
         out.put("budget", buildBudgetSnapshot());
         return out;
     }
@@ -103,6 +157,25 @@ public class LiveBoardController {
     @GetMapping("/history")
     public List<Map<String, Object>> history() {
         return loadHistory();
+    }
+
+    @DeleteMapping("/history")
+    public synchronized Map<String, Object> clearHistoryDelete() {
+        return clearHistoryInternal();
+    }
+
+    @PostMapping("/history/clear")
+    public synchronized Map<String, Object> clearHistoryPost() {
+        return clearHistoryInternal();
+    }
+
+    private Map<String, Object> clearHistoryInternal() {
+        try {
+            mapper.writerWithDefaultPrettyPrinter().writeValue(HISTORY_FILE.toFile(), new ArrayList<>());
+            return Map.of("status", "cleared", "count", 0);
+        } catch (Exception e) {
+            return Map.of("status", "error", "message", e.getMessage());
+        }
     }
 
     @GetMapping("/quote")
@@ -115,6 +188,8 @@ public class LiveBoardController {
         out.put("symbol", sym);
         out.put("price", q.price());
         out.put("source", q.source());
+        out.put("regularClosePrice", q.regularClosePrice());
+        if (q.afterHoursPrice() != null) out.put("afterHoursPrice", q.afterHoursPrice());
         out.put("asOf", q.asOf().toString());
         return out;
     }
@@ -151,6 +226,13 @@ public class LiveBoardController {
             undCache.put(und, undQuote);
 
             SignalResult sig = evaluateSignal(etf, und, undQuote.price().doubleValue());
+            Map<String, Map<String, Object>> r5 = computeRollingMedianStats(etf + "/" + und, "TACTICAL", List.of("30d"), 5);
+            if ("ETHU".equals(etf) && undQuote.price().doubleValue() >= 1550.0) {
+                double pctAbove = (undQuote.price().doubleValue() - 1550.0) / 1550.0 * 100.0;
+                if (pctAbove < 0.5) {
+                    sig = new SignalResult("YELLOW", "Spot $" + undQuote.price() + " is within 0.5% of $1,550 trigger — waiting for clean break (>$1,558)");
+                }
+            }
 
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("row", item.get("row"));
@@ -159,12 +241,26 @@ public class LiveBoardController {
             row.put("direction", item.get("direction"));
             row.put("etfPrice", etfQuote.price());
             row.put("etfSource", etfQuote.source());
+            if (und.endsWith("-USD") && !"LIVE".equals(etfQuote.source()) && "LIVE".equals(undQuote.source())) {
+                // Estimate Monday open gap: ETF_last * (1 + L * (ETH_live - ETH_ref) / ETH_ref)
+                // Using $1,552.32 as a reference ETH anchor if needed; here we pass ethChangeNote
+                double lev = item.get("direction").toLowerCase().contains("short") ? -2.0 : 2.0;
+                BigDecimal ethRef = "BTC-USD".equals(und) ? new BigDecimal("48303.89") : new BigDecimal("1552.32"); // last regular close reference
+                double ethChg = undQuote.price().subtract(ethRef)
+                    .divide(ethRef, 6, RoundingMode.HALF_UP).doubleValue();
+                BigDecimal indicative = etfQuote.price()
+                    .multiply(BigDecimal.valueOf(Math.max(0.05, 1.0 + lev * ethChg)))
+                    .setScale(2, RoundingMode.HALF_UP);
+                row.put("indicativeEtfPrice", indicative);
+                row.put("indicativeNote", "Est. open vs " + und + " ref $" + ethRef);
+            }
             row.put("etfAsOf", etfQuote.asOf().toString());
             row.put("underlyingPrice", undQuote.price());
             row.put("undSource", undQuote.source());
             row.put("undAsOf", undQuote.asOf().toString());
             row.put("ahEligible", item.get("ah"));
             row.put("spreadNote", item.get("spreadNote"));
+            row.put("noteType", "STATIC_NOTE");
             row.put("signal", sig.color());
             row.put("signalReason", sig.reason());
             rows.add(row);
@@ -212,8 +308,9 @@ public class LiveBoardController {
             .findFirst()
             .orElse("");
 
-        String cleanImpulse = impulse.trim().isEmpty()
-            ? "Checking if I should stay cool or adjust my position."
+        boolean noImpulseProvided = impulse == null || impulse.trim().isEmpty();
+        String cleanImpulse = noImpulseProvided
+            ? "Quick risk check (no specific impulse entered)."
             : impulse.trim();
 
         Map<String, Object> payload = new LinkedHashMap<>();
@@ -251,20 +348,27 @@ public class LiveBoardController {
             counts.merge(v, 1, Integer::sum);
         }
 
-        String consensusVerdict = "BE_COOL";
-        if (counts.getOrDefault("HARD_STOP", 0) >= 1) {
+        // Compute distance to stop in daily sigma & touch probability
+        double annualVol = ANNUAL_VOL_BY_ASSET.getOrDefault(undSym, undSym.endsWith("-USD") ? 0.60 : 0.50);
+        double dailySigma = annualVol / Math.sqrt(365.0);
+        double stop20Px = etfPrice.multiply(new BigDecimal("0.80")).doubleValue();
+        double distToStopPct = Math.abs(etfPrice.doubleValue() - stop20Px) / Math.max(0.01, etfPrice.doubleValue());
+        double undDistPct = "ETHD".equals(etfSym) && undPrice.doubleValue() > 0
+            ? Math.max(0.0, (1600.0 - undPrice.doubleValue()) / undPrice.doubleValue())
+            : distToStopPct / (direction.toLowerCase().contains("1x") ? 1.0 : 2.0);
+        double dailySigmaAway = dailySigma > 0 ? undDistPct / dailySigma : 99.0;
+        double touch1dPct = Math.min(99.9, Math.round(2.0 * normalCdf(-dailySigmaAway) * 1000.0) / 10.0);
+        double touch7dPct = Math.min(99.9, Math.round(2.0 * normalCdf(-dailySigmaAway / Math.sqrt(7.0)) * 1000.0) / 10.0);
+        // Deterministic verdict driven strictly by sigma distance to active stop & touch probability
+        String consensusVerdict;
+        if (dailySigmaAway <= 0.5 || touch1dPct >= 60.0) {
             consensusVerdict = "HARD_STOP";
-        } else if (counts.getOrDefault("TRIM", 0) >= 2) {
+        } else if (dailySigmaAway <= 1.2 || touch1dPct >= 30.0) {
             consensusVerdict = "TRIM";
-        } else if (counts.getOrDefault("STICK_WITH_LIMIT", 0) >= 2) {
+        } else if (limitPrice != null && !limitPrice.trim().isEmpty()) {
             consensusVerdict = "STICK_WITH_LIMIT";
-        } else if (counts.getOrDefault("BE_COOL", 0) >= 2) {
+        } else {
             consensusVerdict = "BE_COOL";
-        } else if (!counts.isEmpty()) {
-            consensusVerdict = counts.entrySet().stream()
-                .max(Map.Entry.comparingByValue())
-                .map(Map.Entry::getKey)
-                .orElse("BE_COOL");
         }
 
         double absLev = direction.toLowerCase().contains("1x") ? 1.0 : 2.0;
@@ -305,6 +409,11 @@ public class LiveBoardController {
         resp.put("consensusVerdict", consensusVerdict);
         resp.put("undStopPct", round2(undMovePctForStop));
         resp.put("stop20Price", etfPrice.multiply(new BigDecimal("0.80")).setScale(2, RoundingMode.HALF_UP));
+        resp.put("stopDistSigma1d", round2(dailySigmaAway));
+        resp.put("touchStop1dPct", touch1dPct);
+        resp.put("touchStop7dPct", touch7dPct);
+        resp.put("noImpulseProvided", noImpulseProvided);
+        resp.put("activeStopLabel", "ETHD".equals(etfSym) ? "User stop ETH $1,600 (~-5.7% on ETHD)" : "Panel -20% stop ($" + etfPrice.multiply(new BigDecimal("0.80")).setScale(2, RoundingMode.HALF_UP) + ")");
         resp.put("checks", checks);
         resp.put("checksLastHour", recentChecks.size());
         resp.put("recentChecks", recentChecks);
@@ -328,7 +437,7 @@ public class LiveBoardController {
                 ? new SignalResult("GREEN", "Inside $150-$152 short-fade zone")
                 : px <= 140.0
                     ? new SignalResult("RED", "Too low for short fade ($150-$152)")
-                    : new SignalResult("YELLOW", "Approaching fade zone");
+                    : new SignalResult("YELLOW", "Below $150-$152 fade zone (" + round2(((150.0 - px) / px) * 100.0) + "% away)");
             case "NBIG" -> px >= 108.0
                 ? new SignalResult("GREEN", "Breakout >$108 triggered")
                 : px < 98.0
@@ -406,7 +515,7 @@ public class LiveBoardController {
                 }
 
                 QuoteResult quote = fetchLiveQuote(sym, true);
-                BigDecimal anchorPrice = quote.price();
+                BigDecimal anchorPrice = quote.regularClosePrice() != null ? quote.regularClosePrice() : quote.price();
 
                 Map<String, BigDecimal> benchmarks = new LinkedHashMap<>();
                 benchmarks.put("VIX", fetchLiveQuote("^VIX", false).price());
@@ -417,29 +526,29 @@ public class LiveBoardController {
                     ? List.of("6mo", "1yr", "1.5yr", "2yr")
                     : List.of("1d", "7d", "30d");
 
-                sendSse(emitter, "init", Map.of(
-                    "ticker", sym,
-                    "tab", tab,
-                    "focusHorizon", focusHorizon,
-                    "anchorPrice", anchorPrice,
-                    "quoteSource", quote.source(),
-                    "asOf", quote.asOf().toString(),
-                    "benchmarks", benchmarks,
-                    "horizons", horizons
-                ));
+                Map<String, Object> initPayload = new LinkedHashMap<>();
+                initPayload.put("ticker", sym);
+                initPayload.put("tab", tab);
+                initPayload.put("focusHorizon", focusHorizon);
+                initPayload.put("anchorPrice", anchorPrice);
+                initPayload.put("regularClosePrice", anchorPrice);
+                if (quote.afterHoursPrice() != null) {
+                    initPayload.put("afterHoursPrice", quote.afterHoursPrice());
+                }
+                initPayload.put("quoteSource", quote.source());
+                initPayload.put("asOf", quote.asOf().toString());
+                initPayload.put("benchmarks", benchmarks);
+                initPayload.put("horizons", horizons);
+                sendSse(emitter, "init", initPayload);
 
                 String wave1Query = ("ETH-USD".equals(sym) && "TACTICAL".equals(tab))
                     ? "Ethereum ETH liquidation heatmap funding rate open interest Deribit max pain ETF flows Dec 2026"
                     : ("LONG_TERM".equals(tab)
-                        ? sym + " FY2027 FY2028 earnings guidance revenue gross margin buybacks Dec 2026"
-                        : sym + " latest price action options flow gamma wall short term momentum Dec 2026");
+                        ? sym + " FY2027 FY2028 earnings guidance gross margin peak cycle risk export controls 50 200 day moving average ex-dividend Dec 2026"
+                        : sym + " post-earnings drawdown 50 200 day moving average death cross export controls options flow Dec 2026");
 
                 String ethFocus = ("ETH-USD".equals(sym) && "TACTICAL".equals(tab))
-                    ? "Instead of giving only a single point price, evaluate 24h-7d probability odds (%) for: "
-                      + "1) Squeeze Up (>$1,550 toward $1,600 ETHD stop), "
-                      + "2) Chop ($1,475-$1,550), and "
-                      + "3) Flush Down (<$1,475 toward $1,376.92 DCA bid). "
-                      + "Cite liquidation imbalance, funding rate, and Deribit options max pain in wave2VerificationNote."
+                    ? "For ETH-USD (crypto, NO corporate earnings/EPS/P/E): rely ONLY on derivatives, on-chain flows, perpetual funding rate, open interest, and options skew. Label Crypto Fear & Greed separately from VIX. Do NOT invent or repeat static support/resistance levels."
                     : "";
 
                 List<String> urls = props.getAgentUrls();
@@ -451,8 +560,11 @@ public class LiveBoardController {
                                 "ticker", sym,
                                 "tab", tab,
                                 "currentPrice", anchorPrice,
+                                "marketState", quote.source(),
+                                "quoteAsOf", quote.asOf().toString(),
                                 "wave1Query", wave1Query,
-                                "ethScenarioPrompt", ethFocus
+                                "ethScenarioPrompt", ethFocus,
+                                "roleDirective", FACT_SHEETS.getOrDefault(sym, "") + " If you are Agent_Quant, stress-test the bull case rigorously using technicals, valuation, and regulatory risks. Verify strike sanity on any options claim (e.g., do not cite a deep ITM put strike far above spot as a hedge)."
                             ))
                             .retrieve()
                             .body(Map.class);
@@ -523,8 +635,10 @@ public class LiveBoardController {
                                 "ticker", sym,
                                 "tab", tab,
                                 "currentPrice", anchorPrice,
+                                "marketState", quote.source(),
                                 "wave2Queries", wave2Queries,
-                                "ethScenarioPrompt", ethFocus
+                                "ethScenarioPrompt", ethFocus,
+                                "roleDirective", FACT_SHEETS.getOrDefault(sym, "") + " Do NOT output smooth groupthink point forecasts. Include explicit Bear / Base / Bull range context bracketing spot, one coherent invalidation trigger, and state the EPS x P/E path behind any 2-year target. Speak in first person only."
                             ))
                             .retrieve()
                             .body(Map.class);
@@ -542,12 +656,19 @@ public class LiveBoardController {
                     .toList();
 
                 Map<String, BigDecimal> consensus = calculateConsensus(forecasts, horizons);
+                Map<String, Map<String, Object>> consensusStats = calculateConsensusStats(forecasts, horizons, anchorPrice, tab);
                 runCount.incrementAndGet();
                 saveBudgetState();
                 appendHistoryEntry(sym, tab, anchorPrice, consensus, forecasts);
 
+                Map<String, Map<String, Object>> rolling5 = computeRollingMedianStats(sym, tab, horizons, 5);
+                List<String> validationFlags = validateForecasts(forecasts, horizons, anchorPrice);
                 sendSse(emitter, "done", Map.of(
                     "consensus", consensus,
+                    "consensusStats", consensusStats,
+                    "rollingMedian5", rolling5,
+                    "validationFlags", validationFlags,
+                    "catalysts", filterCatalysts(sym),
                     "budget", buildBudgetSnapshot()
                 ));
                 emitter.complete();
@@ -566,13 +687,227 @@ public class LiveBoardController {
         }
     }
 
+
+    @PostMapping("/decide")
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> decideEtf(
+            @RequestParam String etf,
+            @RequestParam String underlying,
+            @RequestParam String direction,
+            @RequestParam(defaultValue = "Mon open -> Tue close") String holdWindow,
+            @RequestParam(defaultValue = "1") int samples) {
+
+        String etfSym = etf.trim().toUpperCase();
+        String undSym = underlying.trim().toUpperCase();
+        int nSamples = Math.max(1, Math.min(5, samples));
+
+        // 1. Fetch underlying & BOTH ETFs (Long + Inverse) for the unified Fact Sheet
+        String longEtf = "ETH-USD".equals(undSym) ? "ETHU" : ("BTC-USD".equals(undSym) ? "BITU" : etfSym);
+        String shortEtf = "ETH-USD".equals(undSym) ? "ETHD" : ("BTC-USD".equals(undSym) ? "SBIT" : etfSym);
+
+        QuoteResult undQuote = fetchLiveQuote(undSym, true);
+        QuoteResult longQuote = fetchLiveQuote(longEtf, true);
+        QuoteResult shortQuote = fetchLiveQuote(shortEtf, true);
+        BigDecimal undPrice = undQuote.price();
+
+        // 2. Build ONE frozen FactSheet with Fact IDs (source of truth; agents cite IDs only)
+        double annualVol = ANNUAL_VOL_BY_ASSET.getOrDefault(undSym, undSym.endsWith("-USD") ? 0.60 : 0.50);
+        double dailySigma = annualVol / Math.sqrt(365.0);
+        double estDecay2dPct = 0.5 * 2.0 * 1.0 * annualVol * annualVol * (2.0 / 365.0) * 100.0;
+
+        // Short ETF risk strip (e.g. ETHD user stop at ETH $1,600)
+        BigDecimal shortHeldQty = HELD_SHARES.getOrDefault(shortEtf, BigDecimal.ZERO);
+        double shortStopUndDistPct = "ETH-USD".equals(undSym) && undPrice.doubleValue() > 0
+            ? Math.max(0.0, (1600.0 - undPrice.doubleValue()) / undPrice.doubleValue())
+            : 0.10;
+        double shortSigma1d = dailySigma > 0 ? shortStopUndDistPct / dailySigma : 99.0;
+        double shortTouch1d = Math.min(99.9, Math.round(2.0 * normalCdf(-shortSigma1d) * 1000.0) / 10.0);
+        double shortTouch2d = Math.min(99.9, Math.round(2.0 * normalCdf(-shortSigma1d / Math.sqrt(2.0)) * 1000.0) / 10.0);
+        double shortLossAtStopUsd = shortHeldQty.doubleValue() * shortQuote.price().doubleValue() * Math.min(1.0, 2.0 * shortStopUndDistPct);
+        int shortOddsInN = shortTouch2d > 0 ? Math.max(1, (int) Math.round(100.0 / shortTouch2d)) : 999;
+
+        // Long ETF risk strip (panel -20% stop)
+        double longStopUndDistPct = 0.10;
+        double longSigma1d = dailySigma > 0 ? longStopUndDistPct / dailySigma : 99.0;
+        double longTouch1d = Math.min(99.9, Math.round(2.0 * normalCdf(-longSigma1d) * 1000.0) / 10.0);
+        double longTouch2d = Math.min(99.9, Math.round(2.0 * normalCdf(-longSigma1d / Math.sqrt(2.0)) * 1000.0) / 10.0);
+        int longOddsInN = longTouch2d > 0 ? Math.max(1, (int) Math.round(100.0 / longTouch2d)) : 999;
+
+        Map<String, Object> factSheet = new LinkedHashMap<>();
+        factSheet.put("F1_asOf", Instant.now().toString());
+        factSheet.put("F2_underlying", undSym + " $" + undPrice + " (" + undQuote.source() + ")");
+        factSheet.put("F3_annualIV_DVOL", round2(annualVol * 100.0) + "% (daily 1σ = " + round2(dailySigma * 100.0) + "%)");
+        factSheet.put("F4_2xDecay_2d_both_ETFs", round2(estDecay2dPct) + "% (hurts BOTH " + longEtf + " and " + shortEtf + "; never an edge)");
+        factSheet.put("F5_longRiskStrip_" + longEtf, "$" + longQuote.price() + " (" + longQuote.source() + ") | panel -20% stop: "
+            + round2(longSigma1d) + "σ away, " + round2(longTouch2d) + "% 2d touch (about 1 in " + longOddsInN + ")");
+        factSheet.put("F6_shortRiskStrip_" + shortEtf, "$" + shortQuote.price() + " (" + shortQuote.source() + ") | held: " + shortHeldQty + " sh | "
+            + ("ETH-USD".equals(undSym) ? "stop ETH $1,600: " : "panel -20% stop: ")
+            + round2(shortSigma1d) + "σ away, " + round2(shortTouch2d) + "% 2d touch (about 1 in " + shortOddsInN + "), est loss at stop ≈ $" + round2(shortLossAtStopUsd));
+        factSheet.put("F7_overnightGapRule", "Fidelity 2x ETFs cannot trigger stops overnight; they gap at the 9:30 AM ET open.");
+        factSheet.put("F8_catalysts", filterCatalysts(undSym));
+        factSheet.put("F9_equityContextOnly_NOT_cryptoVol", Map.of(
+            "VIX", fetchLiveQuote("^VIX", false).price(),
+            "SPX", fetchLiveQuote("^GSPC", false).price(),
+            "QQQ", fetchLiveQuote("QQQ", false).price()
+        ));
+
+        List<String> urls = props.getAgentUrls();
+        // Run N samples (default 1, up to 5) on the UNDERLYING only
+        Map<String, Integer> sampleVerdicts = new LinkedHashMap<>();
+        List<Map<String, Object>> lastRound1 = List.of();
+        List<Map<String, Object>> lastRound2 = List.of();
+        Map<String, Object> lastJudge = Map.of();
+        double lastWinConf = 0.0;
+        String lastVerdict = "NO_TRADE";
+        String lastSizeHint = "FULL";
+        String lastRedTeamDissent = "";
+        String lastMajorityLabel = "NO MAJORITY";
+
+        for (int s = 0; s < nSamples; s++) {
+            Map<String, Object> r1Payload = Map.of(
+                "ticker", undSym,
+                "etf", longEtf + "/" + shortEtf,
+                "holdWindow", holdWindow,
+                "factSheet", factSheet
+            );
+            List<Map<String, Object>> r1 = urls.stream()
+                .map(url -> CompletableFuture.supplyAsync(() -> {
+                    Map<String, Object> r = restClient.post()
+                        .uri(url + "/api/agent/decide-r1")
+                        .body(r1Payload)
+                        .retrieve()
+                        .body(Map.class);
+                    if (r != null) recordUsageFromResponse(r);
+                    return r;
+                }, executor))
+                .toList().stream().map(CompletableFuture::join).filter(Objects::nonNull).toList();
+
+            Map<String, Object> r2Payload = Map.of(
+                "ticker", undSym,
+                "holdWindow", holdWindow,
+                "factSheet", factSheet,
+                "round1", r1
+            );
+            List<Map<String, Object>> r2 = urls.stream()
+                .map(url -> CompletableFuture.supplyAsync(() -> {
+                    Map<String, Object> r = restClient.post()
+                        .uri(url + "/api/agent/decide-r2")
+                        .body(r2Payload)
+                        .retrieve()
+                        .body(Map.class);
+                    if (r != null) recordUsageFromResponse(r);
+                    return r;
+                }, executor))
+                .toList().stream().map(CompletableFuture::join).filter(Objects::nonNull).toList();
+
+            // Voters = Macro + Fundamentals. Quant = red team (NOT compared to majority conf).
+            String macroStance = "FLAT", fundStance = "FLAT", quantStance = "FLAT";
+            int macroConf = 50, fundConf = 50;
+            String quantCounter = "";
+            for (Map<String, Object> r : r2) {
+                String name = String.valueOf(r.getOrDefault("agentName", ""));
+                String st = String.valueOf(r.getOrDefault("stance", "FLAT")).toUpperCase();
+                int cf = Integer.parseInt(String.valueOf(r.getOrDefault("confidence", 50)));
+                if (name.contains("Macro")) { macroStance = st; macroConf = cf; }
+                else if (name.contains("Fundamentals")) { fundStance = st; fundConf = cf; }
+                else if (name.contains("Quant")) { quantStance = st; quantCounter = String.valueOf(r.getOrDefault("strongestOpposing", "")); }
+            }
+
+            double votersMean = (macroConf + fundConf) / 2.0;
+            String verdict = "NO_TRADE";
+            String majLabel = "NO MAJORITY";
+            if (macroStance.equals(fundStance) && ("LONG".equals(macroStance) || "SHORT".equals(macroStance))) {
+                majLabel = "Voters agree " + macroStance + " (mean " + round2(votersMean) + ")";
+                if (votersMean >= 65.0) {
+                    verdict = macroStance;
+                }
+            }
+            String sizeHint = (!"NO_TRADE".equals(verdict) && !quantStance.equals(verdict)) ? "HALF" : "FULL";
+            String dissentNote = (!"NO_TRADE".equals(verdict) && !quantStance.equals(verdict))
+                ? "RED TEAM DISSENT (" + quantStance + "): " + quantCounter : "";
+
+            sampleVerdicts.merge(verdict, 1, Integer::sum);
+            lastRound1 = r1; lastRound2 = r2; lastWinConf = votersMean;
+            lastVerdict = verdict; lastSizeHint = sizeHint;
+            lastRedTeamDissent = dissentNote; lastMajorityLabel = majLabel;
+        }
+
+        lastJudge = restClient.post()
+            .uri(urls.get(0) + "/api/agent/judge")
+            .body(Map.of(
+                "ticker", undSym,
+                "etf", longEtf + "/" + shortEtf,
+                "holdWindow", holdWindow,
+                "factSheet", factSheet,
+                "round2", lastRound2
+            ))
+            .retrieve()
+            .body(Map.class);
+        if (lastJudge != null) recordUsageFromResponse(lastJudge);
+
+        // Map unified verdict to the clicked ETF + user's held position
+        BigDecimal heldQty = HELD_SHARES.getOrDefault(etfSym, BigDecimal.ZERO);
+        boolean isShortEtf = direction.toLowerCase().contains("short");
+        String positionAction = "NO HELD SHARES";
+        if (heldQty.compareTo(BigDecimal.ZERO) > 0) {
+            if ("NO_TRADE".equals(lastVerdict)) {
+                positionAction = "NO CHANGE — HOLD " + heldQty + " sh " + etfSym + " (watch active stop; " + round2(shortTouch2d) + "% 2d touch, ≈$" + round2(shortLossAtStopUsd) + " loss)";
+            } else if ((isShortEtf && "SHORT".equals(lastVerdict)) || (!isShortEtf && "LONG".equals(lastVerdict))) {
+                positionAction = "HOLD / ADD (" + lastSizeHint + " size) " + heldQty + " sh " + etfSym;
+            } else {
+                positionAction = "CUT / TRIM " + heldQty + " sh " + etfSym + " (council opposes position)";
+            }
+        }
+
+        // 8. Log verdict to history.json for future outcome scoring
+        runCount.incrementAndGet();
+        saveBudgetState();
+        try {
+            List<Map<String, Object>> list = new ArrayList<>(loadHistory());
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("timestamp", Instant.now().toString());
+            entry.put("ticker", undSym + " (" + etfSym + ")");
+            entry.put("tab", "DECIDE");
+            entry.put("anchorPrice", undPrice);
+            entry.put("verdict", lastVerdict);
+            entry.put("sizeHint", lastSizeHint);
+            entry.put("samples", nSamples);
+            entry.put("sampleVerdicts", sampleVerdicts);
+            entry.put("consensus", Map.of("verdict", lastVerdict));
+            entry.put("agentTargets", lastRound2.stream().collect(LinkedHashMap::new,
+                (m, r) -> m.put(String.valueOf(r.get("agentName")), r.get("stance") + " " + r.get("confidence")), Map::putAll));
+            list.add(entry);
+            mapper.writerWithDefaultPrettyPrinter().writeValue(HISTORY_FILE.toFile(), list);
+        } catch (Exception ignored) {}
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("etf", etfSym);
+        out.put("underlying", undSym);
+        out.put("holdWindow", holdWindow);
+        out.put("verdict", lastVerdict);
+        out.put("majorityLabel", lastMajorityLabel);
+        out.put("sizeHint", lastSizeHint);
+        out.put("redTeamDissent", lastRedTeamDissent);
+        out.put("meanConfidence", round2(lastWinConf));
+        out.put("samples", nSamples);
+        out.put("sampleVerdicts", sampleVerdicts);
+        out.put("positionAction", positionAction);
+        out.put("factSheet", factSheet);
+        out.put("round1", lastRound1);
+        out.put("round2", lastRound2);
+        out.put("judge", lastJudge != null ? lastJudge : Map.of());
+        out.put("budget", buildBudgetSnapshot());
+        return out;
+    }
+
     @PostMapping("/predict-etf")
     @SuppressWarnings("unchecked")
     public Map<String, Object> predictEtf(
             @RequestParam String etf,
             @RequestParam String underlying,
             @RequestParam String direction,
-            @RequestParam(defaultValue = "10000") BigDecimal trancheSize) {
+            @RequestParam(defaultValue = "10000") BigDecimal trancheSize,
+            @RequestParam(required = false) BigDecimal avgCostOverride) {
 
         String etfSym = etf.trim().toUpperCase();
         String undSym = underlying.trim().toUpperCase();
@@ -591,14 +926,10 @@ public class LiveBoardController {
         String tab = "TACTICAL";
         String wave1Query = "ETH-USD".equals(undSym)
             ? "Ethereum ETH liquidation heatmap funding rate open interest Deribit max pain ETF flows Dec 2026"
-            : undSym + " latest price action options flow gamma wall short term momentum Dec 2026";
+            : undSym + " post-earnings drawdown 50 200 day moving average export controls ex-dividend options flow Dec 2026";
 
         String ethFocus = "ETH-USD".equals(undSym)
-            ? "Instead of giving only a single point price, evaluate 24h-7d probability odds (%) for: "
-              + "1) Squeeze Up (>$1,550 toward $1,600 ETHD stop), "
-              + "2) Chop ($1,475-$1,550), and "
-              + "3) Flush Down (<$1,475 toward $1,376.92 DCA bid). "
-              + "Cite liquidation imbalance, funding rate, and Deribit options max pain in wave2VerificationNote."
+            ? "For ETH-USD (crypto, NO corporate earnings/EPS/P/E): rely ONLY on derivatives, on-chain flows, perpetual funding rate, open interest, and options skew. Label Crypto Fear & Greed separately from VIX. Do NOT invent or repeat static support/resistance levels."
             : "";
 
         List<String> urls = props.getAgentUrls();
@@ -696,11 +1027,14 @@ public class LiveBoardController {
         Map<String, BigDecimal> undConsensus = calculateConsensus(forecasts, horizons);
         Map<String, BigDecimal> etfConsensus = new LinkedHashMap<>();
         Map<String, BigDecimal> pnlConsensus = new LinkedHashMap<>();
+        Map<String, BigDecimal> directionPnlConsensus = new LinkedHashMap<>();
+        Map<String, BigDecimal> decayPnlConsensus = new LinkedHashMap<>();
 
         BigDecimal shares = etfPrice.compareTo(BigDecimal.ZERO) > 0
             ? trancheSize.divide(etfPrice, 0, RoundingMode.FLOOR)
             : BigDecimal.ZERO;
 
+        double annualVol = ANNUAL_VOL_BY_ASSET.getOrDefault(undSym, undSym.endsWith("-USD") ? 0.60 : 0.50);
         for (Map.Entry<String, BigDecimal> entry : undConsensus.entrySet()) {
             if (undPrice.compareTo(BigDecimal.ZERO) <= 0) continue;
             String h = entry.getKey();
@@ -708,7 +1042,13 @@ public class LiveBoardController {
             double pctMove = avgUnd.subtract(undPrice)
                 .divide(undPrice, 6, RoundingMode.HALF_UP)
                 .doubleValue();
-            double etfMult = Math.max(0.05, 1.0 + (leverage * pctMove));
+            double days = "1d".equals(h) ? 1.0 : "7d".equals(h) ? 7.0 : 30.0;
+            double tYears = days / 365.0;
+            // Daily-reset volatility decay approx: -0.5 * |L| * (|L| - 1) * sigma^2 * T
+            double absLev = Math.abs(leverage);
+            double decayDrag = 0.5 * absLev * Math.max(0.0, absLev - 1.0) * annualVol * annualVol * tYears;
+            double linearMult = Math.max(0.05, 1.0 + (leverage * pctMove));
+            double etfMult = Math.max(0.05, linearMult - decayDrag);
             BigDecimal impliedEtf = etfPrice.multiply(BigDecimal.valueOf(etfMult))
                 .setScale(2, RoundingMode.HALF_UP);
             etfConsensus.put(h, impliedEtf);
@@ -716,6 +1056,12 @@ public class LiveBoardController {
             BigDecimal pnl = impliedEtf.subtract(etfPrice).multiply(shares)
                 .setScale(2, RoundingMode.HALF_UP);
             pnlConsensus.put(h, pnl);
+
+            BigDecimal dirPnl = etfPrice.multiply(BigDecimal.valueOf(linearMult - 1.0)).multiply(shares)
+                .setScale(2, RoundingMode.HALF_UP);
+            BigDecimal decPnl = pnl.subtract(dirPnl).setScale(2, RoundingMode.HALF_UP);
+            directionPnlConsensus.put(h, dirPnl);
+            decayPnlConsensus.put(h, decPnl);
         }
 
         runCount.incrementAndGet();
@@ -737,8 +1083,47 @@ public class LiveBoardController {
         response.put("horizons", horizons);
         response.put("forecasts", forecasts);
         response.put("undConsensus", undConsensus);
+        // IV-calibrated 30d 1-sigma move & approximate -20% stop breach probability
+        double sigma30 = annualVol * Math.sqrt(30.0 / 365.0);
+        double stopThresholdUnd = -0.20 / Math.abs(leverage); // e.g., -10% on 2x Long
+        double zScore = (stopThresholdUnd - 0.0) / sigma30;
+        double stopBreachProbPct = Math.round(normalCdf(zScore) * 1000.0) / 10.0;
+
+        BigDecimal heldQty = HELD_SHARES.getOrDefault(etfSym, BigDecimal.ZERO);
+        Map<String, BigDecimal> heldPnlConsensus = new LinkedHashMap<>();
+        if (heldQty.compareTo(BigDecimal.ZERO) > 0) {
+            for (Map.Entry<String, BigDecimal> entry : etfConsensus.entrySet()) {
+                BigDecimal hp = entry.getValue().subtract(etfPrice).multiply(heldQty)
+                    .setScale(2, RoundingMode.HALF_UP);
+                heldPnlConsensus.put(entry.getKey(), hp);
+            }
+        }
+        Map<String, Map<String, Object>> rolling5 = computeRollingMedianStats(etfSym + "/" + undSym, tab, horizons, 5);
+
+        response.put("undConsensusStats", calculateConsensusStats(forecasts, horizons, undPrice, tab));
+        response.put("validationFlags", validateForecasts(forecasts, horizons, undPrice));
+        response.put("rollingMedian5", rolling5);
         response.put("etfConsensus", etfConsensus);
         response.put("pnlConsensus", pnlConsensus);
+        response.put("directionPnlConsensus", directionPnlConsensus);
+        response.put("decayPnlConsensus", decayPnlConsensus);
+        response.put("heldShares", heldQty);
+        BigDecimal avgCost = (avgCostOverride != null && avgCostOverride.compareTo(BigDecimal.ZERO) > 0) ? avgCostOverride : HELD_AVG_COST.getOrDefault(etfSym, etfPrice);
+        BigDecimal costBasis = avgCost.multiply(heldQty).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal heldVal = etfPrice.multiply(heldQty).setScale(2, RoundingMode.HALF_UP);
+        boolean hasExplicitCost = (avgCostOverride != null && avgCostOverride.compareTo(BigDecimal.ZERO) > 0);
+        response.put("heldAvgCost", avgCost);
+        response.put("heldCostIsLiveFallback", !hasExplicitCost);
+        response.put("heldCostBasis", costBasis);
+        response.put("heldUnrealizedPnl", heldVal.subtract(costBasis).setScale(2, RoundingMode.HALF_UP));
+        response.put("heldValue", heldVal);
+        response.put("heldPnlConsensus", heldPnlConsensus);
+        if ("ETH-USD".equals(undSym)) {
+            response.put("tripwire", "ETH $1,600–$1,650 | User ETHD stop at ETH $1,600 (~-5.7% on ETHD) vs panel -20% ETF stop ($40.26 / ETH ~$1,715)");
+        }
+        response.put("assumedAnnualVol", annualVol);
+        response.put("iv30dOneSigmaPct", round2(sigma30 * 100.0));
+        response.put("stopBreachProb30dPct", stopBreachProbPct);
         response.put("dialogue", dialogue);
         response.put("stop20Price", etfPrice.multiply(new BigDecimal("0.80")).setScale(2, RoundingMode.HALF_UP));
         response.put("trim35Price", etfPrice.multiply(new BigDecimal("1.35")).setScale(2, RoundingMode.HALF_UP));
@@ -894,6 +1279,7 @@ public class LiveBoardController {
         response.put("dialogue", dialogue);
         response.put("forecasts", forecasts);
         response.put("consensus", consensus);
+        response.put("consensusStats", calculateConsensusStats(forecasts, horizons, anchorPrice, tab));
         response.put("budget", buildBudgetSnapshot());
         return response;
     }
@@ -1058,6 +1444,179 @@ public class LiveBoardController {
         return b;
     }
 
+    private List<String> validateForecasts(List<Map<String, Object>> forecasts, List<String> horizons, BigDecimal anchorPrice) {
+        List<String> flags = new ArrayList<>();
+        for (Map<String, Object> f : forecasts) {
+            String agent = String.valueOf(f.getOrDefault("agentName", "Unknown"));
+            Object mapObj = f.get("pricesByTimeframe");
+            if (!(mapObj instanceof Map<?, ?> prices)) {
+                flags.add(agent + ": missing pricesByTimeframe");
+                continue;
+            }
+            List<BigDecimal> vals = new ArrayList<>();
+            for (String h : horizons) {
+                Object v = lookupHorizonPrice(prices, h);
+                if (v != null) {
+                    try { vals.add(new BigDecimal(String.valueOf(v))); } catch (NumberFormatException ignored) {}
+                }
+            }
+            if (vals.size() < horizons.size()) {
+                flags.add(agent + ": partial horizons (" + vals.size() + "/" + horizons.size() + ")");
+            }
+            // Flag mechanical straight-line extrapolation across 3+ horizons
+            if (vals.size() >= 3) {
+                BigDecimal step0 = vals.get(1).subtract(vals.get(0)).abs();
+                boolean allEqual = true;
+                for (int i = 2; i < vals.size(); i++) {
+                    BigDecimal stepI = vals.get(i).subtract(vals.get(i - 1)).abs();
+                    if (stepI.subtract(step0).abs().compareTo(new BigDecimal("1.00")) > 0) {
+                        allEqual = false;
+                        break;
+                    }
+                }
+                if (allEqual && step0.compareTo(BigDecimal.ZERO) > 0) {
+                    flags.add(agent + ": straight-line step extrapolation detected");
+                }
+            }
+            String rationale = String.valueOf(f.getOrDefault("rationale", "")).toLowerCase();
+            if (rationale.contains("bear/base/url")) {
+                flags.add(agent + ": typo 'Bear/Base/Url' detected");
+            }
+            if (rationale.contains("annualized") && (rationale.contains("$42") || rationale.contains("$43.5"))) {
+                flags.add(agent + ": possible quarterly-as-annual EPS leak");
+            }
+            // Programmatically verify forecasts fall within stated Bear–Bull range
+            Matcher rangeMatcher = Pattern.compile("bear[^$0-9]{0,20}\\$?([0-9,]+(?:\\.[0-9]+)?).{0,60}?bull[^$0-9]{0,20}\\$?([0-9,]+(?:\\.[0-9]+)?)", Pattern.CASE_INSENSITIVE).matcher(rationale);
+            if (rangeMatcher.find()) {
+                try {
+                    BigDecimal bear = new BigDecimal(rangeMatcher.group(1).replace(",", ""));
+                    BigDecimal bull = new BigDecimal(rangeMatcher.group(2).replace(",", ""));
+                    if (bear.compareTo(bull) < 0) {
+                        for (String h : horizons) {
+                            Object v = lookupHorizonPrice(prices, h);
+                            if (v != null) {
+                                BigDecimal fv = new BigDecimal(String.valueOf(v));
+                                if (fv.compareTo(bear) < 0 || fv.compareTo(bull) > 0) {
+                                    flags.add(agent + ": " + h + " forecast ($" + fv + ") outside stated Bear–Bull ($" + bear + "–$" + bull + ")");
+                                }
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+        }
+        for (String h : horizons) {
+            List<BigDecimal> hVals = new ArrayList<>();
+            for (Map<String, Object> f : forecasts) {
+                if (f.get("pricesByTimeframe") instanceof Map<?, ?> p) {
+                    Object v = lookupHorizonPrice(p, h);
+                    if (v != null) {
+                        try { hVals.add(new BigDecimal(String.valueOf(v))); } catch (NumberFormatException ignored) {}
+                    }
+                }
+            }
+            if (hVals.size() >= 2 && hVals.stream().distinct().count() < hVals.size()) {
+                flags.add("Horizon " + h + ": identical forecast values across agents (possible anchoring/copying)");
+            }
+        }
+        return flags;
+    }
+
+    private Map<String, Map<String, Object>> computeRollingMedianStats(String ticker, String tab, List<String> horizons, int maxRuns) {
+        List<Map<String, Object>> matching = new ArrayList<>();
+        List<Map<String, Object>> all = loadHistory();
+        for (int i = all.size() - 1; i >= 0 && matching.size() < maxRuns; i--) {
+            Map<String, Object> entry = all.get(i);
+            String t = String.valueOf(entry.getOrDefault("ticker", ""));
+            String tb = String.valueOf(entry.getOrDefault("tab", ""));
+            if (ticker.equalsIgnoreCase(t) && tab.equalsIgnoreCase(tb)) {
+                matching.add(entry);
+            }
+        }
+        Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+        if (matching.isEmpty()) return out;
+        for (String h : horizons) {
+            List<BigDecimal> vals = new ArrayList<>();
+            for (Map<String, Object> entry : matching) {
+                Object cObj = entry.get("consensus");
+                if (cObj instanceof Map<?, ?> cMap) {
+                    Object v = cMap.get(h);
+                    if (v != null) {
+                        try { vals.add(new BigDecimal(String.valueOf(v))); } catch (NumberFormatException ignored) {}
+                    }
+                }
+            }
+            if (!vals.isEmpty()) {
+                vals.sort(BigDecimal::compareTo);
+                int n = vals.size();
+                BigDecimal median = (n % 2 == 1)
+                    ? vals.get(n / 2)
+                    : vals.get(n / 2 - 1).add(vals.get(n / 2)).divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP);
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("runs", n);
+                row.put("median", median);
+                if (n >= 5) {
+                    BigDecimal q25 = vals.get(Math.max(0, (n - 1) / 4));
+                    BigDecimal q75 = vals.get(Math.min(n - 1, (3 * (n - 1)) / 4));
+                    row.put("q25", q25);
+                    row.put("q75", q75);
+                }
+                row.put("min", vals.get(0));
+                row.put("max", vals.get(n - 1));
+                row.put("latestRunAt", String.valueOf(matching.get(0).getOrDefault("timestamp", "")));
+                out.put(h, row);
+            }
+        }
+        return out;
+    }
+
+    private Map<String, Map<String, Object>> calculateConsensusStats(
+            List<Map<String, Object>> forecasts, List<String> horizons, BigDecimal anchorPrice, String tab) {
+        Map<String, Map<String, Object>> stats = new LinkedHashMap<>();
+        double thresholdPct = "LONG_TERM".equalsIgnoreCase(tab) ? 15.0 : 8.0;
+        for (String h : horizons) {
+            List<BigDecimal> vals = new ArrayList<>();
+            for (Map<String, Object> f : forecasts) {
+                Object mapObj = f.get("pricesByTimeframe");
+                if (mapObj instanceof Map<?, ?> prices) {
+                    Object val = lookupHorizonPrice(prices, h);
+                    if (val != null) {
+                        try {
+                            vals.add(new BigDecimal(String.valueOf(val)));
+                        } catch (NumberFormatException ignored) {}
+                    }
+                }
+            }
+            if (!vals.isEmpty()) {
+                BigDecimal min = vals.stream().min(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
+                BigDecimal max = vals.stream().max(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
+                BigDecimal sum = vals.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal mean = sum.divide(BigDecimal.valueOf(vals.size()), 2, RoundingMode.HALF_UP);
+                double spreadPct = anchorPrice.compareTo(BigDecimal.ZERO) > 0
+                    ? max.subtract(min).divide(anchorPrice, 6, RoundingMode.HALF_UP).doubleValue() * 100.0
+                    : 0.0;
+                long distinctCount = vals.stream().distinct().count();
+                boolean hasDuplicates = vals.size() >= 2 && distinctCount < vals.size();
+                String spreadFlag = spreadPct >= thresholdPct ? "HIGH_DISAGREEMENT"
+                    : spreadPct >= (thresholdPct * 0.5) ? "MODERATE_SPLIT"
+                    : "ALIGNED";
+                String flag = hasDuplicates ? (spreadPct >= thresholdPct ? "IDENTICAL_HIGH_SPLIT" : "IDENTICAL_OUTPUTS")
+                    : spreadFlag;
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("mean", mean);
+                row.put("min", min);
+                row.put("max", max);
+                row.put("spreadPct", round2(spreadPct));
+                row.put("flag", flag);
+                row.put("activeAgents", vals.size());
+                row.put("effectiveAgents", distinctCount);
+                row.put("totalAgents", forecasts.size());
+                stats.put(h, row);
+            }
+        }
+        return stats;
+    }
+
     private Map<String, BigDecimal> calculateConsensus(List<Map<String, Object>> forecasts, List<String> horizons) {
         Map<String, BigDecimal> consensus = new LinkedHashMap<>();
         for (String h : horizons) {
@@ -1114,20 +1673,42 @@ public class LiveBoardController {
             if (res != null && res.get("chart") instanceof Map<?, ?> chart) {
                 Object resultObj = chart.get("result");
                 if (resultObj instanceof List<?> results && !results.isEmpty() && results.get(0) instanceof Map<?, ?> firstMap) {
-                    BigDecimal latestClose = extractLatestIntradayClose(firstMap);
-                    if (latestClose != null) {
-                        QuoteResult q = new QuoteResult(latestClose, "LIVE", Instant.now());
-                        quoteCache.put(symbol, new CachedQuote(q, now));
-                        return q;
-                    }
+                    String marketState = "CLOSED";
+                    Instant asOf = Instant.now();
+                    BigDecimal metaPrice = null;
                     if (firstMap.get("meta") instanceof Map<?, ?> meta) {
+                        Object msObj = meta.get("marketState");
+                        if (symbol.endsWith("-USD")) {
+                            marketState = "LIVE";
+                        } else if (msObj != null) {
+                            marketState = String.valueOf(msObj);
+                        }
+                        Object rmtObj = meta.get("regularMarketTime");
+                        if (rmtObj != null) {
+                            try {
+                                asOf = Instant.ofEpochSecond(Long.parseLong(String.valueOf(rmtObj)));
+                            } catch (NumberFormatException ignored) {}
+                        }
                         Object priceObj = meta.get("regularMarketPrice");
                         if (priceObj != null) {
-                            BigDecimal price = new BigDecimal(String.valueOf(priceObj)).setScale(2, RoundingMode.HALF_UP);
-                            QuoteResult q = new QuoteResult(price, "LIVE", Instant.now());
-                            quoteCache.put(symbol, new CachedQuote(q, now));
-                            return q;
+                            metaPrice = new BigDecimal(String.valueOf(priceObj)).setScale(2, RoundingMode.HALF_UP);
                         }
+                    }
+                    BigDecimal latestClose = extractLatestIntradayClose(firstMap);
+                    BigDecimal finalPrice = latestClose != null ? latestClose : metaPrice;
+                    boolean isCrypto = symbol.endsWith("-USD");
+                    boolean isAfterHoursDiff = !isCrypto && latestClose != null && metaPrice != null
+                        && latestClose.compareTo(metaPrice) != 0;
+                    String source = isCrypto ? "LIVE"
+                        : "REGULAR".equalsIgnoreCase(marketState) ? "LIVE"
+                        : ("PRE".equalsIgnoreCase(marketState) || "POST".equalsIgnoreCase(marketState) || isAfterHoursDiff) ? "AFTER_HOURS"
+                        : "CLOSED";
+                    if (finalPrice != null) {
+                        BigDecimal regClose = metaPrice != null ? metaPrice : finalPrice;
+                        BigDecimal ahPrice = isAfterHoursDiff ? latestClose : null;
+                        QuoteResult q = new QuoteResult(finalPrice, source, asOf, regClose, ahPrice);
+                        quoteCache.put(symbol, new CachedQuote(q, now));
+                        return q;
                     }
                 }
             }
@@ -1140,7 +1721,7 @@ public class LiveBoardController {
             case "QQQ" -> new BigDecimal("671.61");
             default -> SAMPLE_QUOTES.getOrDefault(symbol, new BigDecimal("0.00"));
         };
-        return new QuoteResult(fallback, "FALLBACK", Instant.now());
+        return new QuoteResult(fallback, "FALLBACK", Instant.now(), fallback, null);
     }
 
     private BigDecimal extractLatestIntradayClose(Map<?, ?> firstMap) {
@@ -1160,11 +1741,19 @@ public class LiveBoardController {
         return null;
     }
 
+    private double normalCdf(double z) {
+        // Abramowitz & Stegun approximation for standard normal CDF
+        double t = 1.0 / (1.0 + 0.2316419 * Math.abs(z));
+        double d = 0.3989423 * Math.exp(-z * z / 2.0);
+        double p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+        return z > 0 ? 1.0 - p : p;
+    }
+
     private BigDecimal round2(double v) {
         return BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP);
     }
 
-    private record QuoteResult(BigDecimal price, String source, Instant asOf) {}
+    private record QuoteResult(BigDecimal price, String source, Instant asOf, BigDecimal regularClosePrice, BigDecimal afterHoursPrice) {}
     private record CachedQuote(QuoteResult quote, long cachedAtMs) {}
     private record SignalResult(String color, String reason) {}
 }

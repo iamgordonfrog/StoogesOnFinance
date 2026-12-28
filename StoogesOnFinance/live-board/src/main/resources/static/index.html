@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StoogesOnFinance</title>
+  <link rel="icon" type="image/png" href="/stooges.png" />
   <style>
     :root {
       --bg: #000000;
@@ -90,6 +91,17 @@
       font-weight: 700;
     }
     .btn-amber:hover { background: var(--baylor-gold-hover); }
+    .btn-danger {
+      padding: 5px 10px;
+      font-size: 12px;
+      background: rgba(248,81,73,.2);
+      border: 1px solid var(--red);
+      color: var(--red);
+      font-weight: 700;
+    }
+    .btn-danger:hover {
+      background: rgba(248,81,73,.35);
+    }
     .tab-btn {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -115,8 +127,22 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px 16px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       font-size: 13px;
+    }
+    .banner {
+      background: #141106;
+      border: 1px solid var(--baylor-gold);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--baylor-gold);
+    }
+    .banner-red {
+      background: rgba(248,81,73,.12);
+      border: 1px solid var(--red);
+      color: #fca5a5;
     }
     .badge {
       padding: 2px 8px;
@@ -131,6 +157,11 @@
     .badge.STICK_WITH_LIMIT { background: rgba(21,71,52,.7); color: var(--baylor-gold); border: 1px solid var(--baylor-gold); }
     .badge.TRIM { background: rgba(255,184,28,.2); color: var(--baylor-gold); border: 1px solid var(--baylor-gold); }
     .badge.HARD_STOP { background: rgba(248,81,73,.25); color: var(--red); border: 1px solid var(--red); }
+    .badge.ALIGNED { background: rgba(21,71,52,.7); color: #86efac; border: 1px solid #22c55e; }
+    .badge.MODERATE_SPLIT { background: rgba(255,184,28,.2); color: var(--baylor-gold); border: 1px solid var(--baylor-gold); }
+    .badge.HIGH_DISAGREEMENT { background: rgba(248,81,73,.25); color: var(--red); border: 1px solid var(--red); }
+    .badge.IDENTICAL_OUTPUTS { background: rgba(255,184,28,.2); color: var(--baylor-gold); border: 1px solid var(--baylor-gold); }
+    .badge.IDENTICAL_HIGH_SPLIT { background: rgba(248,81,73,.25); color: var(--red); border: 1px solid var(--red); }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -226,7 +257,7 @@
     }
     .predict-stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px;
       margin: 12px 0;
     }
@@ -251,7 +282,8 @@
       vertical-align: middle;
     }
     .src-LIVE { background: rgba(21,71,52,.7); color: #86efac; }
-    .src-FALLBACK { background: rgba(248,81,73,.25); color: var(--red); }
+    .src-AFTER_HOURS { background: rgba(255,184,28,.2); color: var(--baylor-gold); }
+    .src-CLOSED, .src-FALLBACK { background: rgba(248,81,73,.25); color: var(--red); }
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
@@ -260,7 +292,7 @@
 </head>
 <body>
   <header>
-    <h1>StoogesOnFinance</h1>
+    <h1 style="display:flex;align-items:center;gap:10px;"><img class="stooges-logo" src="/stooges.png" alt="" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--baylor-gold);object-fit:cover;" />StoogesOnFinance</h1>
     <div class="controls">
       <button class="tab-btn active" id="tabLong" onclick="setTab('LONG_TERM')">Long Term</button>
       <button class="tab-btn" id="tabTactical" onclick="setTab('TACTICAL')">Tactical</button>
@@ -276,6 +308,9 @@
     <span>Ready.</span>
     <span class="muted" id="budgetText"></span>
   </div>
+
+  <div id="catalystsBanner" class="banner" style="display:none;"></div>
+  <div id="validationBanner" class="banner banner-red" style="display:none;"></div>
 
   <div id="councilView">
     <div class="section-title">Round 1 — Initial Theses</div>
@@ -310,6 +345,9 @@
       <label class="muted">Active Sell Limit $:
         <input id="limitInput" type="number" placeholder="optional" step="0.01" style="width:110px; padding:5px 8px;" />
       </label>
+      <label class="muted">Avg Cost $:
+        <input id="avgCostInput" type="number" placeholder="optional" step="0.01" style="width:100px; padding:5px 8px;" />
+      </label>
       <label class="muted" style="flex:1; min-width:220px;">What are you tempted to do?
         <input id="impulseInput" type="text" placeholder="e.g. MUU dipping, thinking of canceling limit & dumping" style="width:100%; margin-top:2px; padding:5px 8px;" />
       </label>
@@ -325,6 +363,7 @@
       <tbody id="levBody"></tbody>
     </table>
 
+    <div id="decisionCardPanel" class="predict-panel" style="display:none;"></div>
     <div id="gutCheckPanel" class="predict-panel" style="display:none;"></div>
     <div id="etfPredictionPanel" class="predict-panel" style="display:none;"></div>
 
@@ -335,7 +374,10 @@
   <div id="historyView" style="display:none;">
     <div class="section-title">
       <span>Consensus &amp; Gut-Check History Log (history.json)</span>
-      <button class="btn-sm" onclick="loadHistory()">Refresh</button>
+      <span style="display:flex; gap:8px;">
+        <button class="btn-sm" onclick="loadHistory()">Refresh</button>
+        <button class="btn-danger" onclick="clearHistory()">Clear History</button>
+      </span>
     </div>
     <table>
       <thead>
@@ -405,6 +447,30 @@
       el.textContent = `Updated ${secs}s ago (${new Date(lastLevAsOfMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
     }
 
+    function renderCatalysts(catalysts) {
+      const el = document.getElementById('catalystsBanner');
+      if (!el) return;
+      if (!Array.isArray(catalysts) || catalysts.length === 0) {
+        el.style.display = 'none';
+        return;
+      }
+      el.style.display = 'block';
+      el.innerHTML = `<strong>Upcoming Catalysts:</strong> ` + catalysts
+        .map(c => `<span style="margin-left:10px;"><strong>${escapeHtml(c.date)}</strong> [${escapeHtml(c.tickers)}] ${escapeHtml(c.event)}</span>`)
+        .join(' &nbsp;|&nbsp; ');
+    }
+
+    function renderValidationFlags(flags) {
+      const el = document.getElementById('validationBanner');
+      if (!el) return;
+      if (!Array.isArray(flags) || flags.length === 0) {
+        el.style.display = 'none';
+        return;
+      }
+      el.style.display = 'block';
+      el.innerHTML = `<strong>Validator Flags:</strong> ` + flags.map(f => escapeHtml(f)).join(' &nbsp;|&nbsp; ');
+    }
+
     async function loadUniverse() {
       try {
         const res = await fetch('/api/board/universe');
@@ -412,6 +478,7 @@
         const sel = document.getElementById('tickerSelect');
         sel.innerHTML = (data.universe || ['MU','NVDA','AVGO','AMD','ETH-USD','BTC-USD'])
           .map(t => `<option value="${t}">${t}</option>`).join('');
+        renderCatalysts(data.catalysts);
         renderBudget(data.budget);
       } catch (e) {
         document.getElementById('statusBar').innerHTML = `<span class="sig-RED">Failed to load universe</span>`;
@@ -435,6 +502,7 @@
       document.getElementById('dialogueGrid').innerHTML = '';
       document.getElementById('forecastHead').innerHTML = '';
       document.getElementById('forecastBody').innerHTML = '';
+      renderValidationFlags([]);
       currentForecasts = [];
     }
 
@@ -461,8 +529,9 @@
         const d = JSON.parse(e.data);
         currentHorizons = d.horizons || [];
         const bm = d.benchmarks || {};
+        const ahText = d.afterHoursPrice != null ? ` <span class="muted">| AH: $${d.afterHoursPrice}</span>` : '';
         document.getElementById('statusBar').innerHTML = `
-          <span><span class="live-dot"></span><strong>${d.ticker}</strong> $${d.anchorPrice}
+          <span><span class="live-dot"></span><strong>${d.ticker}</strong> Close: $${d.anchorPrice}${ahText}
             <span class="badge ${d.quoteSource === 'LIVE' ? 'live' : 'fallback'}">${d.quoteSource}</span>
           </span>
           <span class="muted">VIX: ${bm.VIX ?? '-'} | SPX: ${bm.SPX ?? '-'} | QQQ: ${bm.QQQ ?? '-'}</span>
@@ -504,7 +573,9 @@
 
       es.addEventListener('done', (e) => {
         const d = JSON.parse(e.data);
-        appendConsensusRow(d.consensus || {});
+        appendConsensusRow(d.consensus || {}, d.consensusStats || {}, d.rollingMedian5 || {});
+        if (d.catalysts) renderCatalysts(d.catalysts);
+        renderValidationFlags(d.validationFlags || []);
         renderBudget(d.budget);
         const dot = document.querySelector('.live-dot');
         if (dot) dot.remove();
@@ -548,11 +619,25 @@
       document.getElementById('forecastBody').appendChild(tr);
     }
 
-    function appendConsensusRow(consensus) {
+    function appendConsensusRow(consensus, stats, rolling5) {
       const tr = document.createElement('tr');
       tr.className = 'consensus-row';
-      const cols = currentHorizons.map(h => `<td>${consensus[h] != null ? '$' + consensus[h] : '-'}</td>`).join('');
-      tr.innerHTML = `<td>CONSENSUS</td>${cols}<td class="muted">Mean of active agents</td>`;
+      const cols = currentHorizons.map(h => {
+        if (consensus[h] == null) return `<td>-</td>`;
+        const st = stats?.[h];
+        const r5 = rolling5?.[h];
+        const spreadLine = st ? `<div class="muted" style="font-size:11px;font-weight:400;">$${st.min}–$${st.max} (${st.spreadPct}%) <span class="badge ${escapeHtml(st.flag)}">${escapeHtml(st.flag.replace('_',' '))}</span></div>` : '';
+        const ageStr = (r5 && r5.latestRunAt) ? `, ${new Date(r5.latestRunAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : '';
+        const rangeText = (r5 && r5.q25 != null && r5.q75 != null) ? `IQR $${r5.q25}–$${r5.q75}` : `min–max $${r5?.min}–$${r5?.max}`;
+        const medLabel = (r5 && r5.runs >= 5) ? '5r med' : `med (n=${r5?.runs ?? 0})`;
+        const medLine = r5 ? `<div class="muted" style="font-size:10px;font-weight:400;">${medLabel}: $${r5.median} (${rangeText}${ageStr})</div>` : '';
+        return `<td>$${consensus[h]}${spreadLine}${medLine}</td>`;
+      }).join('');
+      const sampleStat = Object.values(stats || {})[0];
+      const effNote = (sampleStat && sampleStat.effectiveAgents != null && sampleStat.effectiveAgents < sampleStat.activeAgents)
+        ? ` (effective: ${sampleStat.effectiveAgents} unique)` : '';
+      const countNote = sampleStat ? `${sampleStat.activeAgents} of ${sampleStat.totalAgents} active agents${effNote}` : 'Mean of active agents';
+      tr.innerHTML = `<td>CONSENSUS</td>${cols}<td class="muted">${countNote}</td>`;
       document.getElementById('forecastBody').appendChild(tr);
     }
 
@@ -569,25 +654,29 @@
       updateLevAgeLabel();
       toggleLevAutoRefresh();
 
-      document.getElementById('levBody').innerHTML = (data.items || []).map(r => `
-        <tr>
-          <td>${r.row}</td>
-          <td><strong>${escapeHtml(r.etf)}</strong></td>
-          <td>${escapeHtml(r.underlying)}</td>
-          <td>${escapeHtml(r.direction)}</td>
-          <td>$${r.etfPrice}<span class="src-tag src-${escapeHtml(r.etfSource || 'LIVE')}">${escapeHtml(r.etfSource || 'LIVE')}</span></td>
-          <td>$${r.underlyingPrice}<span class="src-tag src-${escapeHtml(r.undSource || 'LIVE')}">${escapeHtml(r.undSource || 'LIVE')}</span></td>
-          <td class="sig-${r.signal}">${r.signal}</td>
-          <td>
-            <div>${escapeHtml(r.signalReason || '')}</div>
-            <div class="muted">${escapeHtml(r.spreadNote || '')}</div>
-          </td>
-          <td style="white-space:nowrap;">
-            <button class="btn-amber" onclick="runGutCheck('${escapeHtml(r.etf)}','${escapeHtml(r.underlying)}','${escapeHtml(r.direction)}', this)">Gut-Check</button>
-            <button class="btn-sm" onclick="predictEtf('${escapeHtml(r.etf)}','${escapeHtml(r.underlying)}','${escapeHtml(r.direction)}', this)">Predict</button>
-          </td>
-        </tr>
-      `).join('');
+      document.getElementById('levBody').innerHTML = (data.items || []).map(r => {
+        const indHtml = r.indicativeEtfPrice != null
+          ? `<div class="muted" style="font-size:11px;">Ind. open: <strong>$${r.indicativeEtfPrice}</strong></div>`
+          : '';
+        return `
+          <tr>
+            <td>${r.row}</td>
+            <td><strong>${escapeHtml(r.etf)}</strong></td>
+            <td>${escapeHtml(r.underlying)}</td>
+            <td>${escapeHtml(r.direction)}</td>
+            <td>$${r.etfPrice}<span class="src-tag src-${escapeHtml(r.etfSource || 'LIVE')}">${escapeHtml(r.etfSource || 'LIVE')}</span>${indHtml}</td>
+            <td>$${r.underlyingPrice}<span class="src-tag src-${escapeHtml(r.undSource || 'LIVE')}">${escapeHtml(r.undSource || 'LIVE')}</span></td>
+            <td class="sig-${r.signal}">${r.signal}</td>
+            <td>
+              <div>${escapeHtml(r.signalReason || '')}</div>
+              <div class="muted">${r.noteType === 'STATIC_NOTE' ? '<span class="src-tag src-AFTER_HOURS" style="margin-left:0;margin-right:4px;">STATIC</span>' : ''}${escapeHtml(r.spreadNote || '')}</div>
+            </td>
+            <td style="white-space:nowrap;">
+              <button class="btn-amber" onclick="runDecide('${escapeHtml(r.etf)}','${escapeHtml(r.underlying)}','${escapeHtml(r.direction)}', this)">Decide (Mon→Tue)</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
 
       document.getElementById('battleGrid').innerHTML = (data.battles || []).map(b => `
         <div class="card">
@@ -651,7 +740,8 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
               <strong>${escapeHtml(d.etf)}</strong> $${d.etfPrice} (${escapeHtml(d.underlying)} $${d.undPrice})
-              <span class="badge ${escapeHtml(d.consensusVerdict)}" style="margin-left:8px;">${verdictLabel}</span>
+              <span class="badge ${escapeHtml(d.consensusVerdict)}" style="margin-left:8px;">${verdictLabel} (Math-Driven)</span>
+              ${d.noImpulseProvided ? '<span class="badge fallback" style="margin-left:4px;">Quick Check</span>' : ''}
               ${freqWarn}
             </div>
             <div style="display:flex; gap:6px;">
@@ -662,8 +752,10 @@
           <div class="predict-stats">
             <div class="stat-box">
               <span class="muted">2x Reality Check</span>
-              <span class="sig-RED">-20% Stop: $${d.stop20Price}</span><br/>
+              ${d.activeStopLabel ? `<span><strong>Active:</strong> ${escapeHtml(d.activeStopLabel)}</span><br/>` : ''}
+              <span class="sig-RED">Panel -20%: $${d.stop20Price}</span><br/>
               <span class="muted">Triggered by ~${d.undStopPct}% ${escapeHtml(d.underlying)} move</span>
+              ${d.stopDistSigma1d != null ? `<br/><span class="muted">Stop dist: ~${d.stopDistSigma1d}σ | 1d touch: ~${d.touchStop1dPct}% | 7d: ~${d.touchStop7dPct}%</span>` : ''}
             </div>
             <div class="stat-box">
               <span class="muted">Rule / Signal (${escapeHtml(d.signal)})</span>
@@ -705,32 +797,48 @@
       if (btn) btn.disabled = true;
 
       try {
-        const qs = new URLSearchParams({
+        const avgCostVal = document.getElementById('avgCostInput')?.value.trim();
+        const params = {
           etf,
           underlying,
           direction,
           trancheSize: String(tranche)
-        });
+        };
+        if (avgCostVal) params.avgCostOverride = avgCostVal;
+        const qs = new URLSearchParams(params);
         const res = await fetch(`/api/board/predict-etf?${qs.toString()}`, { method: 'POST' });
         const d = await res.json();
         renderBudget(d.budget);
 
         const horizons = d.horizons || ['1d', '7d', '30d'];
+        const hasHeld = Number(d.heldShares || 0) > 0;
         const horizonCards = horizons.map(h => {
           const undP = d.undConsensus?.[h];
           const etfP = d.etfConsensus?.[h];
           const pnl = d.pnlConsensus?.[h];
           const pnlClass = pnl >= 0 ? 'sig-GREEN' : 'sig-RED';
           const pnlStr = pnl != null ? (pnl >= 0 ? `+$${pnl}` : `-$${Math.abs(pnl).toFixed(2)}`) : '-';
+          const heldPnl = hasHeld ? d.heldPnlConsensus?.[h] : null;
+          const heldLine = heldPnl != null
+            ? `<br/><span class="${heldPnl >= 0 ? 'sig-GREEN' : 'sig-RED'}" style="font-size:11px;">Held (${d.heldShares} sh): ${heldPnl >= 0 ? '+' : '-'}$${Math.abs(heldPnl).toFixed(2)}</span>`
+            : '';
           return `
             <div class="stat-box">
               <span class="muted">${h} Forecast</span>
               <strong>${etf}: $${etfP ?? '-'}</strong>
               <span class="muted">${underlying}: $${undP ?? '-'}</span><br/>
-              <span class="${pnlClass}">Est P&amp;L: ${pnlStr}</span>
+              <span class="${pnlClass}">Net P&amp;L: ${pnlStr}</span>
+              ${d.directionPnlConsensus?.[h] != null ? `<br/><span class="muted" style="font-size:10px;">Dir: ${d.directionPnlConsensus[h] >= 0 ? '+' : '-'}$${Math.abs(d.directionPnlConsensus[h]).toFixed(2)} | Decay: -$${Math.abs(d.decayPnlConsensus?.[h] ?? 0).toFixed(2)}</span>` : ''}${heldLine}
             </div>
           `;
         }).join('');
+
+        const tripwireHtml = d.tripwire
+          ? `<div class="banner" style="margin:10px 0;"><strong>Tripwire:</strong> ${escapeHtml(d.tripwire)}</div>`
+          : '';
+        const panelFlagsHtml = (Array.isArray(d.validationFlags) && d.validationFlags.length > 0)
+          ? `<div class="banner banner-red" style="margin:10px 0;"><strong>Validator Flags:</strong> ${d.validationFlags.map(f => escapeHtml(f)).join(' | ')}</div>`
+          : '';
 
         const agentRows = (d.forecasts || []).map(f => {
           const cols = horizons.map(h => `<td>${lookupPrice(f.pricesByTimeframe, h)}</td>`).join('');
@@ -747,21 +855,28 @@
         }).join('');
 
         const hCols = horizons.map(h => `<th>${h}</th>`).join('');
+        const costLabel = d.heldCostIsLiveFallback ? `vs last price $${d.heldAvgCost}` : `avg $${d.heldAvgCost}`;
+        const heldSummary = hasHeld
+          ? ` | Held: ${d.heldShares} sh ($${Number(d.heldValue).toLocaleString()}, ${costLabel})`
+          : '';
         panel.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div>
               <strong>${escapeHtml(d.etf)}</strong> $${d.etfPrice} (${escapeHtml(d.direction)} ${escapeHtml(d.underlying)} @ $${d.undPrice})
-              <span class="muted"> | Tranche: $${Number(d.trancheSize).toLocaleString()} (~${d.estShares} sh)</span>
+              <span class="muted"> | Tranche: $${Number(d.trancheSize).toLocaleString()} (~${d.estShares} sh)${heldSummary}</span>
             </div>
             <button class="tab-btn" style="padding:4px 10px; font-size:12px;" onclick="document.getElementById('etfPredictionPanel').style.display='none'">Close</button>
           </div>
+          ${tripwireHtml}${panelFlagsHtml}
           <div class="predict-stats">
             ${horizonCards}
             <div class="stat-box">
               <span class="muted">Risk Levels (${escapeHtml(d.etf)})</span>
-              <span class="sig-RED">-20% Stop: $${d.stop20Price}</span><br/>
+              ${d.activeStopLabel ? `<span><strong>Active:</strong> ${escapeHtml(d.activeStopLabel)}</span><br/>` : ''}
+              <span class="sig-RED">Panel -20%: $${d.stop20Price}</span><br/>
               <span class="sig-GREEN">+35% Trim: $${d.trim35Price}</span><br/>
-              <span class="sig-GREEN">+50% Trim: $${d.trim50Price}</span>
+              <span class="sig-GREEN">+50% Trim: $${d.trim50Price}</span><br/>
+              <span class="muted">IV 30d 1σ: ±${d.iv30dOneSigmaPct ?? '-'}%</span>
             </div>
           </div>
           <table>
@@ -829,6 +944,72 @@
         }).join('');
       } catch (e) {
         body.innerHTML = `<tr><td colspan="6" class="sig-RED">Failed to load history: ${escapeHtml(e.message)}</td></tr>`;
+      }
+    }
+
+    async function clearHistory() {
+      if (!confirm('Clear all saved council & Gut-Check history?')) return;
+      try {
+        const res = await fetch('/api/board/history', { method: 'DELETE' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        await loadHistory();
+      } catch (e) {
+        alert('Failed to clear history: ' + e.message);
+      }
+    }
+
+
+    async function runDecide(etf, underlying, direction, btn) {
+      const panel = document.getElementById('decisionCardPanel');
+      panel.style.display = 'block';
+      panel.innerHTML = `<span class="live-dot"></span>Building frozen Fact Sheet &amp; running Round 1 → Round 2 → Judge for <strong>${escapeHtml(etf)}</strong> (${escapeHtml(underlying)})...`;
+      if (btn) btn.disabled = true;
+
+      try {
+        const qs = new URLSearchParams({ etf, underlying, direction, holdWindow: 'Mon open -> Tue close' });
+        const res = await fetch(`/api/board/decide?${qs.toString()}`, { method: 'POST' });
+        const d = await res.json();
+        renderBudget(d.budget);
+
+        const fs = d.factSheet || {};
+        const judge = d.judge || {};
+        const vClass = d.verdict === 'LONG' ? 'BE_COOL' : d.verdict === 'SHORT' ? 'HARD_STOP' : 'TRIM';
+        const votesHtml = (d.round2 || []).map(r =>
+          `<div class="card"><h3>${escapeHtml(r.agentName)} <span class="badge ${r.stance === 'LONG' ? 'BE_COOL' : r.stance === 'SHORT' ? 'HARD_STOP' : 'TRIM'}">${escapeHtml(r.stance)} ${r.confidence}</span></h3>
+           <p class="muted"><strong>Strongest Counter:</strong> ${escapeHtml(r.strongestOpposing || '')}</p>
+           <p>${escapeHtml(r.rebuttalOrUpdate || '')}</p></div>`
+        ).join('');
+
+        const flaggedHtml = (Array.isArray(judge.flaggedClaims) && judge.flaggedClaims.length > 0)
+          ? `<div class="banner banner-red" style="margin:8px 0;"><strong>Judge Flagged Claims:</strong> ${judge.flaggedClaims.map(f => escapeHtml(f)).join(' | ')}</div>`
+          : '';
+
+        panel.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong>${escapeHtml(d.etf)} / ${escapeHtml(d.underlying)}</strong> — ${escapeHtml(d.holdWindow)}
+              <span class="badge ${vClass}" style="margin-left:8px;">VERDICT: ${escapeHtml(d.verdict)}</span>
+              <span class="muted" style="margin-left:6px;">${escapeHtml(d.majorityLabel || "NO MAJORITY")} | Size: <strong>${escapeHtml(d.sizeHint || "FULL")}</strong> | Samples: ${d.samples ?? 1}</span>
+            </div>
+            <button class="tab-btn" style="padding:4px 10px;font-size:12px;" onclick="document.getElementById('decisionCardPanel').style.display='none'">Close</button>
+          </div>
+          <div class="predict-stats">
+            <div class="stat-box"><span class="muted">Frozen Fact Sheet (F2/F3/F4)</span><strong>${escapeHtml(fs.F2_underlying || d.underlying)}</strong><span class="muted">IV: ${escapeHtml(fs.F3_annualIV_DVOL || '-')}</span><br/><span class="sig-YELLOW">${escapeHtml(fs.F4_2xDecay_2d_both_ETFs || '')}</span></div>
+            <div class="stat-box"><span class="muted">Both ETF Risk Strips (F5/F6)</span><div class="muted" style="font-size:11px;"><strong>Long:</strong> ${escapeHtml(Object.entries(fs).find(([k])=>k.startsWith('F5_'))?.[1] || '-')}</div><div class="muted" style="font-size:11px;margin-top:4px;"><strong>Short:</strong> ${escapeHtml(Object.entries(fs).find(([k])=>k.startsWith('F6_'))?.[1] || '-')}</div></div>
+            <div class="stat-box"><span class="muted">Core Crux (Measurable)</span><span>${escapeHtml(judge.crux || '-')}</span></div>
+          </div>
+          ${d.redTeamDissent ? `<div class="banner banner-red" style="margin:8px 0;"><strong>${escapeHtml(d.redTeamDissent)}</strong></div>` : ''}
+          ${flaggedHtml}
+          ${d.positionAction ? `<div class="banner" style="margin:8px 0;"><strong>Position Action:</strong> ${escapeHtml(d.positionAction)}</div>` : ''}
+          ${judge.minorityReport ? `<div class="banner" style="margin:8px 0;"><strong>Minority Report:</strong> ${escapeHtml(judge.minorityReport)}</div>` : ''}
+          <div class="grid" style="margin-bottom:0;">${votesHtml}</div>
+        `;
+      } catch (e) {
+        panel.innerHTML = `<span class="sig-RED">Decision failed: ${escapeHtml(e.message)}</span>`;
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
