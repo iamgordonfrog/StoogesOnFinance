@@ -288,6 +288,93 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
     }
+
+    /* ---- History tab ---- */
+    .hx-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+    .hx-lbl { color:var(--muted); font-size:12px; margin-right:2px; }
+    .hx-chip { display:inline-block; padding:5px 12px; border-radius:999px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:12px; font-weight:600; cursor:pointer; user-select:none; }
+    .hx-chip:hover { border-color:var(--baylor-gold); }
+    .hx-chip.on { background:var(--baylor-gold); border-color:var(--baylor-gold); color:#000; }
+    .hx-legend { font-size:12px; color:var(--muted); line-height:1.7; border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin:6px 0 12px; background:var(--panel); }
+    .hx-sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin:0 4px 0 8px; vertical-align:-2px; border:1px solid transparent; }
+    .hx-sw.HIT { background:rgba(63,185,80,.35); border-color:var(--green); }
+    .hx-sw.NEAR { background:rgba(255,184,28,.30); border-color:var(--yellow); }
+    .hx-sw.MISS { background:rgba(248,81,73,.40); border-color:var(--red); }
+    .hx-sw.WAIT { background:transparent; border:1px dashed var(--muted); }
+    .hx-score { width:100%; border-collapse:collapse; margin:4px 0 16px; font-size:12px; }
+    .hx-score th, .hx-score td { border:1px solid var(--border); padding:5px 8px; text-align:center; }
+    .hx-score th { background:var(--panel); color:var(--muted); font-weight:600; }
+    .hx-score td:first-child, .hx-score th:first-child { text-align:left; }
+    .hx-date { margin:22px 0 6px; padding:6px 10px; font-size:15px; font-weight:800; color:var(--baylor-gold); border-bottom:2px solid var(--baylor-gold); display:flex; justify-content:space-between; }
+    .hx-sec { margin:12px 0 4px; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:3px 10px; border-left:4px solid var(--muted); background:var(--panel); }
+    .hx-sec.DECIDE { border-left-color:#7aa2f7; color:#7aa2f7; }
+    .hx-sec.TACTICAL { border-left-color:var(--baylor-gold); color:var(--baylor-gold); }
+    .hx-sec.LONG_TERM { border-left-color:#bb9af7; color:#bb9af7; }
+    .hx-sec.GUT_CHECK { border-left-color:var(--muted); color:var(--muted); }
+    .hx-run { display:flex; gap:14px; padding:8px 4px; border-bottom:1px solid var(--border); align-items:flex-start; }
+    .hx-left { flex:0 0 150px; font-size:12px; }
+    .hx-left .hx-time { color:var(--muted); }
+    .hx-left .hx-tk { font-size:15px; font-weight:800; }
+    .hx-main { flex:1; overflow-x:auto; }
+    .hx-grid { border-collapse:separate; border-spacing:3px; font-size:12px; }
+    .hx-grid th { color:var(--muted); font-weight:600; text-align:center; padding:2px 6px; }
+    .hx-grid td.hx-who { color:var(--muted); text-align:right; padding-right:6px; white-space:nowrap; }
+    .hx-grid tr.hx-cons td.hx-who { color:var(--text); font-weight:800; }
+    .hx-cell { min-width:118px; padding:4px 8px; border-radius:6px; border:1px solid var(--border); text-align:center; vertical-align:top; }
+    .hx-cell .hx-v { font-weight:800; font-size:13px; }
+    .hx-cell .hx-s { font-size:10.5px; opacity:.9; margin-top:1px; }
+    .hx-cons .hx-cell .hx-v { font-size:15px; }
+    .hx-cell.hx-HIT { background:rgba(63,185,80,.22); border-color:var(--green); color:#c8f7d0; }
+    .hx-cell.hx-NEAR { background:rgba(255,184,28,.18); border-color:var(--yellow); color:#ffe6a6; }
+    .hx-cell.hx-MISS { background:rgba(248,81,73,.28); border-color:var(--red); color:#ffc2be; }
+    .hx-cell.hx-WAIT { background:transparent; border:1px dashed #4b5563; color:var(--muted); }
+    .hx-cell.hx-early-ok { border-left:4px solid var(--green); }
+    .hx-cell.hx-early-bad { border-left:4px solid var(--red); }
+    .hx-cell.hx-empty { border:none; color:#4b5563; }
+    .hx-ok { color:var(--green); font-weight:900; }
+    .hx-bad { color:var(--red); font-weight:900; }
+    .hx-note { font-size:11px; color:var(--muted); margin-top:4px; }
+    .hx-cp { display:inline-block; margin:2px 6px 0 0; padding:1px 7px; border-radius:10px; border:1px solid var(--border); font-size:11px; color:var(--text); }
+    .hx-cp.hx-pre { opacity:.5; border-style:dashed; }
+    .hx-verdict { display:inline-block; padding:3px 10px; border-radius:6px; font-weight:800; font-size:13px; border:1px solid var(--border); }
+    .hx-verdict.LONG { color:var(--green); border-color:var(--green); background:rgba(63,185,80,.15); }
+    .hx-verdict.SHORT { color:var(--red); border-color:var(--red); background:rgba(248,81,73,.15); }
+    .hx-verdict.NO_TRADE { color:#9db4d9; border-color:#41557a; background:rgba(65,85,122,.18); }
+    .hx-ag { font-size:13px; }
+    .hx-st.LONG { color:var(--green); } .hx-st.SHORT { color:var(--red); } .hx-st.FLAT { color:var(--muted); }
+    .hx-out { display:inline-block; margin-top:4px; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:700; border:1px solid var(--border); }
+    .hx-out.HIT { background:rgba(63,185,80,.22); border-color:var(--green); color:#c8f7d0; }
+    .hx-out.MISS { background:rgba(248,81,73,.28); border-color:var(--red); color:#ffc2be; }
+    .hx-out.SAT_OUT { background:rgba(65,85,122,.2); border-color:#41557a; color:#b5c7e6; }
+    .foldable { cursor:pointer; }
+    .foldable .fold-more { display:none; }
+    .foldable.open .fold-more { display:block; }
+    .fold-hint { font-size:11px; color:var(--muted); margin-top:4px; user-select:none; }
+    .foldable.open .fold-hint .h-closed, .foldable:not(.open) .fold-hint .h-open { display:none; }
+    .foldable:hover { filter:brightness(1.08); }
+    .fold-bar { display:flex; gap:8px; align-items:center; margin:6px 0 2px; }
+    .cons-px { font-size:15px; font-weight:800; }
+    .cons-meta { display:flex; flex-wrap:wrap; gap:3px 6px; align-items:center; margin-top:4px; }
+    .cons-meta .badge { font-size:10px; padding:1px 7px; white-space:nowrap; }
+    .consensus-row td { vertical-align:top; padding-top:10px; padding-bottom:10px; }
+    .tape { margin:6px 0; font-size:12px; color:var(--muted); }
+    .hx-date, .hx-sec { cursor:pointer; user-select:none; }
+    .hx-date:hover, .hx-sec:hover { filter:brightness(1.2); }
+    .hx-caret { display:inline-block; width:14px; transition:transform .12s; }
+    .hx-date.shut .hx-caret, .hx-sec.shut .hx-caret, .hx-run:not(.open) .hx-caret { transform:rotate(-90deg); }
+    .hx-run { cursor:pointer; }
+    .hx-run:hover { background:rgba(255,255,255,.03); }
+    .hx-run:not(.open) .hx-agrow { display:none; }
+    .hx-more { font-size:11px; color:var(--muted); margin-top:3px; }
+    .hx-left.wide { flex-basis:190px; }
+    .hx-sec.FORECAST { border-left-color:var(--baylor-gold); color:var(--baylor-gold); }
+    .hx-older { font-size:11px; color:var(--muted); padding:3px 10px 3px 168px; cursor:pointer; user-select:none; border-bottom:1px solid var(--border); }
+    .hx-older:hover { color:var(--text); }
+    .hx-run.open .hx-more .hx-m-closed { display:none; }
+    .hx-run:not(.open) .hx-more .hx-m-open { display:none; }
+    .cat-more { cursor:pointer; color:var(--baylor-gold); font-weight:700; margin-left:10px; user-select:none; }
+    .cat-item { display:block; margin:3px 0 0 10px; }
+    .hx-empty-msg { color:var(--muted); padding:18px 6px; }
   </style>
 </head>
 <body>
@@ -298,7 +385,9 @@
       <button class="tab-btn" id="tabTactical" onclick="setTab('TACTICAL')">Tactical</button>
       <button class="tab-btn" id="tabLev" onclick="loadLeveraged(false)">2x Watchlist</button>
       <button class="tab-btn" id="tabHistory" onclick="loadHistory()">History</button>
+      <!-- Portfolio tab disabled
       <a href="/portfolio" target="_blank" class="tab-btn" style="text-decoration:none; border:1px solid var(--border); border-radius:6px; padding:8px 12px; font-size:14px;">Portfolio ↗</a>
+      -->
       <select id="tickerSelect"></select>
       <button id="runBtn" onclick="runBoardStream()">Run Council (Live)</button>
     </div>
@@ -313,6 +402,8 @@
   <div id="validationBanner" class="banner banner-red" style="display:none;"></div>
 
   <div id="councilView">
+    <div id="tapeLine" class="tape" style="display:none;"></div>
+    <div class="fold-bar"><button class="btn-sm" id="foldAllBtn" onclick="toggleAllFolds()">Show all details</button><span class="muted">Panels show the key text. Click any panel or row to see the rest.</span></div>
     <div class="section-title">Round 1 — Initial Theses</div>
     <div class="grid" id="round1Grid"></div>
 
@@ -328,7 +419,7 @@
 
   <div id="leveragedView" style="display:none;">
     <div class="section-title">
-      <span>Leveraged ETF Watchlist (Rows 41–50) — 8-Hour Risk Desk</span>
+      <span>Leveraged ETF Watchlist (ordered by universe rank, Long then Short) — 8-Hour Risk Desk</span>
       <span style="display:flex; align-items:center; gap:10px; font-size:12px; text-transform:none; letter-spacing:0;">
         <span class="muted" id="levUpdatedText">Updated: —</span>
         <label class="muted" style="cursor:pointer;">
@@ -367,31 +458,34 @@
     <div id="gutCheckPanel" class="predict-panel" style="display:none;"></div>
     <div id="etfPredictionPanel" class="predict-panel" style="display:none;"></div>
 
-    <div class="section-title">Battle Zones</div>
-    <div class="grid" id="battleGrid"></div>
+    <div class="foldable" id="battleFold">
+      <div class="section-title"><span class="fold-hint" style="font-size:inherit;margin:0;color:inherit;"><span class="h-closed">&#9656; Battle Zones (click to open)</span><span class="h-open">&#9662; Battle Zones</span></span></div>
+      <div class="fold-more" onclick="event.stopPropagation()"><div class="grid" id="battleGrid"></div></div>
+    </div>
   </div>
 
   <div id="historyView" style="display:none;">
     <div class="section-title">
-      <span>Consensus &amp; Gut-Check History Log (history.json)</span>
+      <span>History &mdash; forecasts vs real prices</span>
       <span style="display:flex; gap:8px;">
         <button class="btn-sm" onclick="loadHistory()">Refresh</button>
         <button class="btn-danger" onclick="clearHistory()">Clear History</button>
       </span>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Timestamp</th>
-          <th>Ticker</th>
-          <th>Tab</th>
-          <th>Anchor $</th>
-          <th>Consensus / Verdict</th>
-          <th>Details</th>
-        </tr>
-      </thead>
-      <tbody id="historyBody"></tbody>
-    </table>
+    <div class="hx-bar" id="hxTabs"></div>
+    <div class="hx-bar"><span class="hx-lbl">Ticker</span><select id="hxTicker" onchange="hxSet('ticker', this.value)"></select>
+      <span class="hx-lbl" style="margin-left:10px;">Result</span><span id="hxRes" style="display:flex; gap:6px; flex-wrap:wrap;"></span></div>
+    <div class="hx-legend">
+      <strong>How to read the colors.</strong> Each forecast is compared with the real price at its horizon and judged against how far that stock normally moves over that time.
+      <span class="hx-sw HIT"></span>HIT: within &frac14; of a normal move
+      <span class="hx-sw NEAR"></span>NEAR: within &frac12;
+      <span class="hx-sw MISS"></span>MISS: further off
+      <span class="hx-sw WAIT"></span>still open (due date shown).<br>
+      &#9650;/&#9660; = direction the forecast called versus the price when it ran. <span class="hx-ok">&#10003;</span>/<span class="hx-bad">&#10007;</span> = the price went that way / the other way. &#9733; = closer than &ldquo;price stays put&rdquo;. Open / Mid-day / Close = the real prices that day versus the price when the run was made (faded = before the run). On Tactical runs the Open / Mid / Close columns hold the Stooges&rsquo; guess for those moments, with the real price and how far off once it happens; a moment already past when the run was made shows only the real price.
+      On open cells, a green or red left edge is an early read: the price is moving with or against the call so far.
+    </div>
+    <div id="hxScore"></div>
+    <div id="hxBody"><div class="hx-empty-msg">Loading history...</div></div>
   </div>
 
   <script>
@@ -421,6 +515,7 @@
       document.getElementById('councilView').style.display = 'block';
       document.getElementById('tabLong').classList.toggle('active', tab === 'LONG_TERM');
       document.getElementById('tabTactical').classList.toggle('active', tab === 'TACTICAL');
+      refreshTape();
     }
 
     function stopLevAutoRefresh() {
@@ -447,6 +542,9 @@
       el.textContent = `Updated ${secs}s ago (${new Date(lastLevAsOfMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
     }
 
+    let catOpen = false;
+    let catLast = [];
+    function toggleCatalysts() { catOpen = !catOpen; renderCatalysts(catLast); }
     function renderCatalysts(catalysts) {
       const el = document.getElementById('catalystsBanner');
       if (!el) return;
@@ -454,10 +552,19 @@
         el.style.display = 'none';
         return;
       }
+      catLast = catalysts;
+      const sorted = catalysts.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const LIMIT = 3;
+      const full = c => `<strong>${escapeHtml(c.date)}</strong> [${escapeHtml(c.tickers)}] ${escapeHtml(c.event)}`;
       el.style.display = 'block';
-      el.innerHTML = `<strong>Upcoming Catalysts:</strong> ` + catalysts
-        .map(c => `<span style="margin-left:10px;"><strong>${escapeHtml(c.date)}</strong> [${escapeHtml(c.tickers)}] ${escapeHtml(c.event)}</span>`)
-        .join(' &nbsp;|&nbsp; ');
+      if (catOpen || sorted.length <= LIMIT) {
+        el.innerHTML = `<strong>Upcoming Catalysts (${sorted.length}):</strong>` + sorted.map(c => `<span class="cat-item">${full(c)}</span>`).join('') +
+          (sorted.length > LIMIT ? `<span class="cat-more" onclick="toggleCatalysts()">&#9652; show fewer</span>` : '');
+      } else {
+        const short = c => { const t = String(c.event); return `<strong>${escapeHtml(c.date)}</strong> [${escapeHtml(c.tickers)}] ${escapeHtml(t.length > 90 ? t.slice(0, 90).trimEnd() + '...' : t)}`; };
+        el.innerHTML = `<strong>Upcoming Catalysts (${sorted.length}):</strong> ` + sorted.slice(0, LIMIT).map(c => `<span style="margin-left:10px;">${short(c)}</span>`).join(' &nbsp;|&nbsp; ') +
+          `<span class="cat-more" onclick="toggleCatalysts()">&#9662; +${sorted.length - LIMIT} more, show all</span>`;
+      }
     }
 
     function renderValidationFlags(flags) {
@@ -478,6 +585,7 @@
         const sel = document.getElementById('tickerSelect');
         sel.innerHTML = (data.universe || ['MU','NVDA','AVGO','AMD','ETH-USD','BTC-USD'])
           .map(t => `<option value="${t}">${t}</option>`).join('');
+        sel.addEventListener('change', refreshTape);
         renderCatalysts(data.catalysts);
         renderBudget(data.budget);
       } catch (e) {
@@ -485,17 +593,38 @@
       }
     }
 
+    let lastSpent = null, lastRunDelta = 0;
     function renderBudget(b) {
       if (!b) return;
       const start = Number(b.startingBudget ?? 50).toFixed(2);
-      const spent = Number(b.spent ?? 0).toFixed(4);
-      const left = Number(b.remaining ?? (start - spent)).toFixed(4);
-      const tok = b.totalTokens ? ` (${b.totalTokens.toLocaleString()} tok)` : '';
-      const el = document.getElementById('budgetText');
-      if (el) {
-        el.textContent = `Runs: ${b.runsCompleted} | Start: $${start} | Used: $${spent}${tok} | Left: $${left}`;
-      }
+      const spentN = Number(b.spent ?? 0);
+      const spent = spentN.toFixed(4);
+      const left = Number(b.remaining ?? (start - spentN)).toFixed(4);
+      const tok = b.totalTokens ? ` (${Number(b.totalTokens).toLocaleString()} tok)` : '';
+      if (lastSpent !== null && spentN > lastSpent + 1e-9) lastRunDelta = spentN - lastSpent;
+      lastSpent = spentN;
+      const delta = lastRunDelta > 0 ? ` | Last run: +$${lastRunDelta.toFixed(4)}` : '';
+      const html = `Runs: ${b.runsCompleted ?? 0} | Budget: $${start} | Used: $${spent}${tok} | <strong>Left: $${left}</strong>${delta} | <button class="btn-sm" style="margin-left:6px;" onclick="syncBudget()" title="Type the total shown in Google Cloud Billing to correct the running total">Sync to Google bill</button>`;
+      document.querySelectorAll('#budgetText').forEach(el => { el.innerHTML = html; });
     }
+
+    async function loadBudget() {
+      try { renderBudget(await (await fetch('/api/board/budget')).json()); } catch (e) { /* page still works without it */ }
+    }
+
+    async function syncBudget() {
+      const v = prompt('Type the total cost shown in Google Cloud Billing (for example 2.23). The running total will be set to it, then every run adds to it.');
+      if (v === null || v.trim() === '') return;
+      try {
+        const res = await fetch('/api/board/budget/sync?spent=' + encodeURIComponent(v.trim()), { method: 'POST' });
+        const d = await res.json();
+        if (d.error) { alert('Could not sync: ' + d.error); return; }
+        lastSpent = null; lastRunDelta = 0;
+        renderBudget(d);
+      } catch (e) { alert('Could not sync: ' + e.message); }
+    }
+    loadBudget();
+    setInterval(loadBudget, 60000);
 
     function resetBoardContainers() {
       document.getElementById('round1Grid').innerHTML = '';
@@ -528,8 +657,10 @@
       es.addEventListener('init', (e) => {
         const d = JSON.parse(e.data);
         currentHorizons = d.horizons || [];
+        window.runTab = d.tab; window.sessionActual = {};
         const bm = d.benchmarks || {};
         const ahText = d.afterHoursPrice != null ? ` <span class="muted">| AH: $${d.afterHoursPrice}</span>` : '';
+        window.lastAnchor = d.anchorPrice; window.lastAnchorTicker = d.ticker || ticker;
         document.getElementById('statusBar').innerHTML = `
           <span><span class="live-dot"></span><strong>${d.ticker}</strong> Close: $${d.anchorPrice}${ahText}
             <span class="badge ${d.quoteSource === 'LIVE' ? 'live' : 'fallback'}">${d.quoteSource}</span>
@@ -543,12 +674,15 @@
       es.addEventListener('round1', (e) => {
         const r = JSON.parse(e.data);
         const card = document.createElement('div');
-        card.className = 'card';
+        card.className = 'card foldable' + foldCls();
         card.innerHTML = `
           <h3>${escapeHtml(r.agentName)} <span class="badge live">R1</span></h3>
           <p>${escapeHtml(r.round1Message || '')}</p>
-          <p class="muted"><strong>Wave 2 Query:</strong> ${escapeHtml(r.wave2SuggestedQuery || '-')}</p>
-          <p class="muted"><strong>Challenge:</strong> ${escapeHtml(r.questionToCouncil || '-')}</p>
+          <div class="fold-more">
+            <p class="muted"><strong>Wave 2 Query:</strong> ${escapeHtml(r.wave2SuggestedQuery || '-')}</p>
+            <p class="muted"><strong>Challenge:</strong> ${escapeHtml(r.questionToCouncil || '-')}</p>
+          </div>
+          <div class="fold-hint"><span class="h-closed">&#9656; click for the query and challenge</span><span class="h-open">&#9662; click to hide</span></div>
         `;
         document.getElementById('round1Grid').appendChild(card);
       });
@@ -556,13 +690,18 @@
       es.addEventListener('dialogue', (e) => {
         const m = JSON.parse(e.data);
         const card = document.createElement('div');
-        card.className = 'card';
+        card.className = 'card foldable' + foldCls();
         card.innerHTML = `
           <h3>${escapeHtml(m.from)} → ${escapeHtml(m.to)}</h3>
-          <p class="muted"><em>"${escapeHtml(m.question || '')}"</em></p>
           <p>${escapeHtml(m.answer || '')}</p>
+          <div class="fold-more"><p class="muted"><strong>Question:</strong> <em>"${escapeHtml(m.question || '')}"</em></p></div>
+          <div class="fold-hint"><span class="h-closed">&#9656; click to see the question</span><span class="h-open">&#9662; click to hide</span></div>
         `;
         document.getElementById('dialogueGrid').appendChild(card);
+      });
+
+      es.addEventListener('session', (e) => {
+        try { window.sessionActual = JSON.parse(e.data).actual || {}; } catch (x) { window.sessionActual = {}; }
       });
 
       es.addEventListener('forecast', (e) => {
@@ -573,8 +712,9 @@
 
       es.addEventListener('done', (e) => {
         const d = JSON.parse(e.data);
-        appendConsensusRow(d.consensus || {}, d.consensusStats || {}, d.rollingMedian5 || {});
+        appendConsensusRow(d.consensus || {}, d.consensusStats || {}, d.rollingMedian5 || {}, d.sessionForecast);
         if (d.catalysts) renderCatalysts(d.catalysts);
+        loadTape(d.ticker || ticker, window.lastAnchor);
         renderValidationFlags(d.validationFlags || []);
         renderBudget(d.budget);
         const dot = document.querySelector('.live-dot');
@@ -591,8 +731,83 @@
       });
     }
 
+    // One chip per session slot: real price, the Stooges' predicted price, and how far off (star = closer than "price stays put")
+    function sessChip(c) {
+      const pred = c.predicted != null ? hxPx(c.predicted) : null;
+      if (c.pending) {
+        return '<span class="hx-cp hx-pre" title="Not reached yet">' + escapeHtml(c.label) + (pred ? ' pred ' + pred : '') + ' &middot; ' + escapeHtml(c.clock) + '</span>';
+      }
+      let t = '<strong>' + escapeHtml(c.label) + '</strong> real ' + hxPx(c.actual != null ? c.actual : c.price);
+      if (pred) {
+        t += ' &middot; pred ' + pred;
+        if (c.errPct != null) t += ' <span class="' + (Math.abs(c.errPct) <= 0.3 ? 'hx-ok' : Math.abs(c.errPct) >= 1 ? 'hx-bad' : '') + '">(' + hxPct(c.errPct, 2) + ' off' + (c.beatStay ? ' &#9733;' : '') + ')</span>';
+      } else if (c.movePct != null) {
+        t += ' (' + hxPct(c.movePct, 2) + ')';
+      }
+      return '<span class="hx-cp">' + t + '</span>';
+    }
+    function sessAgents(slots) {
+      return slots.filter(c => c.agents).map(c => '<div class="hx-note"><strong>' + escapeHtml(c.label) + '</strong> ' +
+        Object.entries(c.agents).map(([n, v]) => escapeHtml(hxShort(n)) + ' ' + hxPx(v)).join(' &middot; ') + '</div>').join('');
+    }
+
+    async function loadTape(sym, anchor) {
+      const el = document.getElementById('tapeLine');
+      if (!el) return;
+      if (currentTab !== 'TACTICAL' || !sym) { el.style.display = 'none'; return; }
+      try {
+        const a = (window.lastAnchorTicker === sym && anchor) ? anchor : 0;
+        const d = await (await fetch('/api/board/tape?ticker=' + encodeURIComponent(sym) + '&anchor=' + encodeURIComponent(a))).json();
+        const slots = (d.slots || []);
+        if (!slots.length) { el.style.display = 'none'; return; }
+        const dt = new Date((d.date || '') + 'T12:00:00');
+        const lbl = isNaN(dt) ? '' : dt.toLocaleDateString(undefined, { weekday: 'short', month: 'numeric', day: 'numeric' });
+        const more = sessAgents(slots);
+        const wasOpen = el.classList.contains('open');
+        el.className = 'tape' + (more ? ' foldable' : '') + (wasOpen && more ? ' open' : '');
+        el.style.display = 'block';
+        el.innerHTML = '<strong>' + escapeHtml(sym) + ' today</strong> <span class="muted">' + escapeHtml(lbl) + '</span> ' + slots.map(sessChip).join('') +
+          '<div class="muted" style="margin-top:3px;">' + (d.hasForecast ? 'Real = actual traded price. Pred = the Stooges&rsquo; guess from the latest run. &#9733; = closer than &ldquo;price stays put&rdquo;.' : 'Real prices only. Run the council to add the Stooges&rsquo; open / mid-day / close guesses.') + ' Dashed = not reached yet.</div>' +
+          (more ? '<div class="fold-hint"><span class="h-closed">&#9656; click for each Stooge&rsquo;s pick</span><span class="h-open">&#9662; click to hide</span></div><div class="fold-more">' + more + '</div>' : '');
+      } catch (e) { el.style.display = 'none'; }
+    }
+    function refreshTape() {
+      if (currentTab !== 'TACTICAL') return;
+      const sel = document.getElementById('tickerSelect');
+      if (sel) loadTape(sel.value, window.lastAnchor);
+    }
+    setInterval(refreshTape, 60000);
+
+    let foldAllOpen = false;
+    function foldCls() { return foldAllOpen ? ' open' : ''; }
+    document.addEventListener('click', e => {
+      const f = e.target.closest('.foldable');
+      if (f && !e.target.closest('a, button, select, input, textarea')) f.classList.toggle('open');
+    });
+    function toggleAllFolds() {
+      foldAllOpen = !foldAllOpen;
+      document.querySelectorAll('#councilView .foldable, #decisionCardPanel .foldable').forEach(el => el.classList.toggle('open', foldAllOpen));
+      const b = document.getElementById('foldAllBtn');
+      if (b) b.textContent = foldAllOpen ? 'Hide all details' : 'Show all details';
+    }
+
+    // Tactical runs show Open / Mid / Close of the session first, then 7d. Moments that had already passed when the run was made show the real price.
+    const SESS_COLS = [['open', 'Open'], ['midday', 'Mid'], ['close', 'Close']];
+    function displayCols() {
+      const out = [];
+      if (window.runTab === 'TACTICAL') SESS_COLS.forEach(([k, l]) => out.push({ sess: k, label: l }));
+      currentHorizons.forEach(hz => out.push({ h: hz, label: hz }));
+      return out;
+    }
+    function sessCell(key, v) {
+      if (v != null) return `$${v}`;
+      const a = window.sessionActual ? window.sessionActual[key] : null;
+      if (a != null) return `<span class="muted" title="Real price: this moment had already passed when the run was made">$${a} <small>real</small></span>`;
+      return '<span class="muted" title="Not available">&mdash;</span>';
+    }
+
     function renderForecastHeader() {
-      const cols = currentHorizons.map(h => `<th>${h}</th>`).join('');
+      const cols = displayCols().map(c => `<th>${c.label}</th>`).join('');
       document.getElementById('forecastHead').innerHTML =
         `<tr><th>Agent</th>${cols}<th>Rationale / Verification</th></tr>`;
     }
@@ -607,37 +822,45 @@
 
     function appendForecastRow(f) {
       const tr = document.createElement('tr');
-      const cols = currentHorizons.map(h => `<td>${lookupPrice(f.pricesByTimeframe, h)}</td>`).join('');
+      tr.className = 'foldable' + foldCls();
+      const cols = displayCols().map(c => `<td>${c.sess ? sessCell(c.sess, f.sessionPrices?.[c.sess]) : lookupPrice(f.pricesByTimeframe, c.h)}</td>`).join('');
       tr.innerHTML = `
         <td><strong>${escapeHtml(f.agentName)}</strong></td>
         ${cols}
         <td>
           <div>${escapeHtml(f.rationale || '')}</div>
-          <div class="muted">${escapeHtml(f.wave2VerificationNote || '')}</div>
+          <div class="fold-more muted">${escapeHtml(f.wave2VerificationNote || '')}</div>
+          <div class="fold-hint"><span class="h-closed">&#9656; click for verified facts</span><span class="h-open">&#9662; click to hide</span></div>
         </td>
       `;
       document.getElementById('forecastBody').appendChild(tr);
     }
 
-    function appendConsensusRow(consensus, stats, rolling5) {
+    function appendConsensusRow(consensus, stats, rolling5, sessionForecast) {
       const tr = document.createElement('tr');
-      tr.className = 'consensus-row';
-      const cols = currentHorizons.map(h => {
+      tr.className = 'consensus-row foldable' + foldCls();
+      const cols = displayCols().map(c => {
+        if (c.sess) {
+          const v = sessionForecast?.consensus?.[c.sess];
+          return v != null ? `<td><div class="cons-px">$${v}</div></td>` : `<td>${sessCell(c.sess, null)}</td>`;
+        }
+        const h = c.h;
         if (consensus[h] == null) return `<td>-</td>`;
         const st = stats?.[h];
         const r5 = rolling5?.[h];
-        const spreadLine = st ? `<div class="muted" style="font-size:11px;font-weight:400;">$${st.min}–$${st.max} (${st.spreadPct}%) <span class="badge ${escapeHtml(st.flag)}">${escapeHtml(st.flag.replace('_',' '))}</span></div>` : '';
+        const flagTxt = st ? String(st.flag || '').replace(/_/g, ' ') : '';
+        const metaLine = st ? `<div class="cons-meta"><span class="badge ${escapeHtml(st.flag)}">${escapeHtml(flagTxt)}</span><span class="muted">$${st.min}–$${st.max} (${st.spreadPct}%)</span></div>` : '';
         const ageStr = (r5 && r5.latestRunAt) ? `, ${new Date(r5.latestRunAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : '';
         const rangeText = (r5 && r5.q25 != null && r5.q75 != null) ? `IQR $${r5.q25}–$${r5.q75}` : `min–max $${r5?.min}–$${r5?.max}`;
         const medLabel = (r5 && r5.runs >= 5) ? '5r med' : `med (n=${r5?.runs ?? 0})`;
-        const medLine = r5 ? `<div class="muted" style="font-size:10px;font-weight:400;">${medLabel}: $${r5.median} (${rangeText}${ageStr})</div>` : '';
-        return `<td>$${consensus[h]}${spreadLine}${medLine}</td>`;
+        const medLine = r5 ? `<div class="fold-more muted" style="font-size:11px;margin-top:3px;">${medLabel}: $${r5.median} (${rangeText}${ageStr})</div>` : '';
+        return `<td><div class="cons-px">$${consensus[h]}</div>${metaLine}${medLine}</td>`;
       }).join('');
       const sampleStat = Object.values(stats || {})[0];
       const effNote = (sampleStat && sampleStat.effectiveAgents != null && sampleStat.effectiveAgents < sampleStat.activeAgents)
         ? ` (effective: ${sampleStat.effectiveAgents} unique)` : '';
       const countNote = sampleStat ? `${sampleStat.activeAgents} of ${sampleStat.totalAgents} active agents${effNote}` : 'Mean of active agents';
-      tr.innerHTML = `<td>CONSENSUS</td>${cols}<td class="muted">${countNote}</td>`;
+      tr.innerHTML = `<td><strong>CONSENSUS</strong></td>${cols}<td class="muted">${countNote}<div class="fold-hint"><span class="h-closed">&#9656; click for the 5-run median</span><span class="h-open">&#9662; click to hide</span></div></td>`;
       document.getElementById('forecastBody').appendChild(tr);
     }
 
@@ -664,7 +887,7 @@
             <td><strong>${escapeHtml(r.etf)}</strong></td>
             <td>${escapeHtml(r.underlying)}</td>
             <td>${escapeHtml(r.direction)}</td>
-            <td>$${r.etfPrice}<span class="src-tag src-${escapeHtml(r.etfSource || 'LIVE')}">${escapeHtml(r.etfSource || 'LIVE')}</span>${indHtml}</td>
+            <td>${Number(r.etfPrice) > 0 ? '$' + r.etfPrice : '<span class="muted">no quote</span>'}<span class="src-tag src-${escapeHtml(r.etfSource || 'LIVE')}">${escapeHtml(r.etfSource || 'LIVE')}</span>${indHtml}</td>
             <td>$${r.underlyingPrice}<span class="src-tag src-${escapeHtml(r.undSource || 'LIVE')}">${escapeHtml(r.undSource || 'LIVE')}</span></td>
             <td class="sig-${r.signal}">${r.signal}</td>
             <td>
@@ -891,59 +1114,335 @@
       }
     }
 
+    const HX_DAYS = {'1d':1,'7d':7,'30d':30,'6mo':182,'1yr':365,'1.5yr':548,'2yr':730};
+    const HX_TABS = [['DECIDE','Decide'],['TACTICAL','Tactical'],['LONG_TERM','Long Term'],['GUT_CHECK','Gut Check']];
+    const HX_RES = [['ALL','All'],['HIT','Has hits'],['NEAR','Has near'],['MISS','Has misses'],['WAIT','Still open']];
+    let hxState = { rows: [], tab: 'ALL', ticker: 'ALL', res: 'ALL', all: false, runOpen: {}, dayShut: {}, secShut: {}, daysSeen: [], olderOpen: {} };
+    const HX_CAP = 120;
+
+    function hxPx(v) { const n = Number(v); return isFinite(n) ? '$' + n.toLocaleString(undefined, { maximumFractionDigits: 2 }) : escapeHtml(v); }
+    function hxPct(v, d) { const n = Number(v); return isFinite(n) ? (n > 0 ? '+' : '') + n.toFixed(d == null ? 1 : d) + '%' : ''; }
+    function hxArrow(c) { return c === 'UP' ? '&#9650;' : c === 'DOWN' ? '&#9660;' : '&ndash;'; }
+    function hxMark(ok) { return ok === true ? '<span class="hx-ok">&#10003;</span>' : ok === false ? '<span class="hx-bad">&#10007;</span>' : ''; }
+    function hxSym(t) {
+      t = String(t || '');
+      const sl = t.indexOf('/'); if (sl >= 0) t = t.slice(sl + 1);
+      const pa = t.indexOf('('); if (pa > 0) t = t.slice(0, pa);
+      return t.trim().toUpperCase();
+    }
+    function hxShort(n) { return String(n).replace(/^Agent_/, ''); }
+    function hxDue(r, h) {
+      const d = new Date(r.timestamp); d.setDate(d.getDate() + (HX_DAYS[h] || 0));
+      const far = (HX_DAYS[h] || 0) > 300;
+      return d.toLocaleDateString(undefined, far ? { month: 'short', year: 'numeric' } : { month: 'short', day: 'numeric' });
+    }
+
+    function hxCell(r, key, h, isCons) {
+      const raw = isCons ? (r.consensus || {})[h] : ((r.agentTargets || {})[key] || {})[h];
+      if (raw == null || raw === '') return '<td class="hx-cell hx-empty">&ndash;</td>';
+      const g = (((r.grades || {})[key]) || {})[h];
+      const t = (((r.tracking || {})[key]) || {})[h];
+      const act = (r.actualByHorizon || {})[h];
+      const sp = ((((r.agentSpread || {})[key]) || {}).byHorizon || {})[h];
+      let cls = 'hx-WAIT', arrow = '', mark = '', sub = '', title = '';
+      if (g) {
+        cls = 'hx-' + g.band; arrow = hxArrow(g.call); mark = hxMark(g.dirOk);
+        sub = (isCons ? 'actual ' + hxPx(act) + ' &middot; ' : '') + 'off ' + hxPct(g.errPct) + (g.beatNaive ? ' &#9733;' : '');
+        title = 'HIT within ' + g.tolPct + '%, NEAR within ' + g.nearPct + '%. Forecast vs actual: ' + hxPct(g.errPct, 2) + (g.beatNaive ? '. Closer than price-stays-put.' : '. Not closer than price-stays-put.');
+      } else if (t) {
+        arrow = hxArrow(t.call); mark = hxMark(t.dirOk);
+        cls += t.dirOk === true ? ' hx-early-ok' : t.dirOk === false ? ' hx-early-bad' : '';
+        sub = 'so far ' + hxPct(t.movePct, 2) + ' &middot; due ' + hxDue(r, h);
+        title = 'Open. Price has moved ' + hxPct(t.movePct, 2) + ' since this ran.';
+      } else {
+        sub = 'due ' + hxDue(r, h);
+      }
+      if (sp && sp.n > 1) title += (title ? ' ' : '') + 'Median of ' + sp.n + ' runs (range ' + hxPx(sp.min) + ' to ' + hxPx(sp.max) + ').';
+      return '<td class="hx-cell ' + cls + '" title="' + escapeHtml(title) + '"><div class="hx-v">' + hxPx(raw) + ' ' + arrow + ' ' + mark + '</div><div class="hx-s">' + sub + '</div></td>';
+    }
+
+    // Which results a run contains. Misses/Hits/Near match a run if ANY finished cell (consensus or an agent) has that grade.
+    function hxHas(r, res) {
+      if (r.tab === 'GUT_CHECK') return false;
+      if (r.tab === 'DECIDE') {
+        const o = r.outcome;
+        if (res === 'WAIT') return !o;
+        return !!o && o.result === res;
+      }
+      const bands = [];
+      Object.values(r.grades || {}).forEach(hm => Object.values(hm).forEach(g => bands.push(g.band)));
+      if (res === 'WAIT') return bands.length === 0;
+      return bands.includes(res);
+    }
+
+    function hxDayPrices(r) {
+      const days = r.dayPrices || [];
+      if (!days.length) return '';
+      return days.map(d => {
+        const dt = new Date(d.date + 'T12:00:00');
+        const lbl = isNaN(dt) ? escapeHtml(d.date) : dt.toLocaleDateString(undefined, { weekday: 'short', month: 'numeric', day: 'numeric' });
+        const chips = (d.slots || []).map(c => '<span class="hx-cp' + (c.beforeRun ? ' hx-pre' : '') + '" title="' + (c.beforeRun ? 'Before this forecast was made' : 'After this forecast was made') + '">' +
+          escapeHtml(c.label) + ' ' + hxPx(c.price) + ' (' + hxPct(c.movePct, 2) + ')</span>').join('');
+        return '<div class="hx-note"><strong>' + lbl + '</strong> ' + chips + '</div>';
+      }).join('');
+    }
+
+    function hxSession(r) {
+      const sc = r.sessionCompare || [];
+      if (!sc.length) return '';
+      const dt = new Date((r.sessionDate || '') + 'T12:00:00');
+      const lbl = isNaN(dt) ? '' : dt.toLocaleDateString(undefined, { weekday: 'short', month: 'numeric', day: 'numeric' });
+      return '<div class="hx-note"><strong>Session forecast ' + escapeHtml(lbl) + '</strong> ' + sc.map(sessChip).join('') + '</div>' + sessAgents(sc);
+    }
+
+    const HX_SESS = [['open', 'Open', 'Open'], ['midday', 'Mid', 'Mid-day'], ['close', 'Close', 'Close']];
+    // One session cell: the guess, the real price when it exists, and how far off (star = closer than "price stays put")
+    function hxSessCell(r, who, key, label, isCons) {
+      const sf = r.sessionForecast || {};
+      const pred = isCons ? (sf.consensus || {})[key] : ((sf.agents || {})[who] || {})[key];
+      const day = (r.dayPrices || []).find(d => d.date === sf.date);
+      const sl = day ? (day.slots || []).find(c => c.label === label) : null;
+      const actual = sl ? sl.price : null;
+      if (pred == null) {
+        return actual != null
+          ? '<td class="hx-cell hx-empty" title="This moment had already passed when the run was made">' + hxPx(actual) + ' <small>real</small></td>'
+          : '<td class="hx-cell hx-empty">&ndash;</td>';
+      }
+      let sub, cls = 'hx-WAIT', title = 'Predicted price for this moment of the session.';
+      if (actual != null) {
+        const err = (Number(pred) / Number(actual) - 1) * 100;
+        const anc = Number(r.anchorPrice);
+        const star = anc > 0 && Math.abs(Number(pred) - Number(actual)) < Math.abs(anc - Number(actual));
+        cls = '';
+        sub = 'real ' + hxPx(actual) + ' &middot; off ' + hxPct(err, 2) + (star ? ' &#9733;' : '');
+        title = 'Predicted ' + hxPx(pred) + ', real ' + hxPx(actual) + (star ? '. Closer than price-stays-put.' : '. Not closer than price-stays-put.');
+      } else {
+        const slot = (sf.slots || []).find(s => s.key === key);
+        sub = 'due ' + (slot ? slot.clock : '');
+      }
+      return '<td class="hx-cell ' + cls + '" title="' + escapeHtml(title) + '"><div class="hx-v">' + hxPx(pred) + '</div><div class="hx-s">' + sub + '</div></td>';
+    }
+
+    function hxForecastRun(r) {
+      const hs = Object.keys(r.consensus || {}).filter(k => HX_DAYS[k]).sort((x, y) => HX_DAYS[x] - HX_DAYS[y]);
+      const agents = Object.keys(r.agentTargets || {});
+      const ss = r.sessionForecast ? HX_SESS : [];
+      const head = '<tr><th></th>' + ss.map(s => '<th>' + s[1] + '</th>').join('') + hs.map(h => '<th>' + escapeHtml(h) + '</th>').join('') + '</tr>';
+      const cons = '<tr class="hx-cons"><td class="hx-who">Consensus</td>' + ss.map(s => hxSessCell(r, 'CONSENSUS', s[0], s[2], true)).join('') + hs.map(h => hxCell(r, 'CONSENSUS', h, true)).join('') + '</tr>';
+      const rows = agents.map(a => '<tr class="hx-agrow"><td class="hx-who">' + escapeHtml(hxShort(a)) + '</td>' + ss.map(s => hxSessCell(r, a, s[0], s[2], false)).join('') + hs.map(h => hxCell(r, a, h, false)).join('') + '</tr>').join('');
+      const cps = hxDayPrices(r);
+      return '<table class="hx-grid">' + head + cons + rows + '</table>' + '<div class="hx-more"><span class="hx-m-closed">&#9656; click to see each Stooge&rsquo;s forecast and score</span><span class="hx-m-open">&#9662; click to hide the Stooges</span></div>' + cps;
+    }
+
+    function hxDecideRun(r) {
+      const v = String(r.verdict || (r.consensus || {}).verdict || 'NO_TRADE');
+      const ag = Object.entries(r.agentTargets || {}).map(([n, m]) => {
+        const st = String((m || {}).stance || '-').toUpperCase();
+        return '<span style="margin-right:12px;"><span class="muted">' + escapeHtml(hxShort(n)) + '</span> <strong class="hx-st ' + escapeHtml(st) + '">' + escapeHtml(st) + '</strong> ' + escapeHtml((m || {}).conf ?? '') + '</span>';
+      }).join('');
+      let out = '';
+      if (r.outcome) {
+        const o = r.outcome;
+        const txt = o.result === 'HIT' ? 'HIT' : o.result === 'MISS' ? 'MISS' : 'Sat out';
+        out = '<div><span class="hx-out ' + escapeHtml(o.result || 'SAT_OUT') + '">' + txt + ': ' + escapeHtml(o.label) + ' ' + hxPx(o.price) + ' (' + hxPct(o.movePct, 2) + ' from entry)</span>' +
+          (o.result === 'SAT_OUT' && o.bigMove ? ' <span class="muted">big move; no trade taken</span>' : '') + '</div>';
+      } else {
+        out = '<div class="hx-note">Outcome pending: graded at the next close.</div>';
+      }
+      const cps = hxDayPrices(r);
+      return '<div><span class="hx-verdict ' + escapeHtml(v) + '">' + escapeHtml(v.replace('_', ' ')) + '</span> ' +
+        (r.sizeHint && r.sizeHint !== 'N/A' ? '<span class="muted">size ' + escapeHtml(r.sizeHint) + '</span> ' : '') + '</div>' +
+        '<div class="hx-ag hx-agrow" style="margin-top:6px;">' + ag + '</div>' + '<div class="hx-more"><span class="hx-m-closed">&#9656; click to see each Stooge&rsquo;s vote</span><span class="hx-m-open">&#9662; click to hide the votes</span></div>' + out + cps;
+    }
+
+    function hxGutRun(r) {
+      const v = String(r.verdict || 'BE_COOL');
+      const ag = Object.entries(r.agentTargets || {}).map(([n, x]) => '<span style="margin-right:12px;"><span class="muted">' + escapeHtml(hxShort(n)) + '</span> ' + escapeHtml(x) + '</span>').join('');
+      return '<div><span class="badge ' + escapeHtml(v) + '">' + escapeHtml(v) + '</span></div><div class="hx-note">&ldquo;' + escapeHtml(r.impulse || '') + '&rdquo;</div><div class="hx-ag hx-agrow" style="margin-top:4px;">' + ag + '</div><div class="hx-more"><span class="hx-m-closed">&#9656; click to see each Stooge&rsquo;s read</span><span class="hx-m-open">&#9662; click to hide</span></div>';
+    }
+
+    function hxKey(r) { return String(r.timestamp) + '|' + String(r.ticker) + '|' + String(r.tab); }
+    function hxToggleRun(el) { const k = el.getAttribute('data-k'); const on = !el.classList.contains('open'); el.classList.toggle('open', on); hxState.runOpen[k] = on; }
+    function hxToggleDay(i) { const d = hxState.daysSeen[i]; hxState.dayShut[d] = !hxState.dayShut[d]; hxRender(); }
+    function hxToggleSec(d, tk) { const k = d + '|' + tk; hxState.secShut[k] = !hxState.secShut[k]; hxRender(); }
+    function hxExpandAll(open) {
+      hxState.rows.forEach(r => { hxState.runOpen[hxKey(r)] = open; });
+      hxState.secShut = {};
+      hxState.dayShut = {};
+      if (!open) hxState.daysSeen.forEach((d, i) => { if (i > 0) hxState.dayShut[d] = true; });
+      hxRender();
+    }
+    function hxRun(r) {
+      const d = new Date(r.timestamp);
+      const time = isNaN(d) ? '-' : d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const now = (r.currentPrice != null && r.anchorPrice > 0 && r.tab !== 'GUT_CHECK')
+        ? '<div class="muted">Now ' + hxPx(r.currentPrice) + ' (' + hxPct((r.currentPrice / r.anchorPrice - 1) * 100, 2) + ')</div>' : '';
+      const body = r.tab === 'DECIDE' ? hxDecideRun(r) : r.tab === 'GUT_CHECK' ? hxGutRun(r) : hxForecastRun(r);
+      const key = hxKey(r);
+      return '<div class="hx-run' + (hxState.runOpen[key] ? ' open' : '') + '" data-k="' + escapeHtml(key) + '" onclick="hxToggleRun(this)"><div class="hx-left"><div class="hx-time"><span class="hx-caret">&#9662;</span>' + escapeHtml(time) + '</div><div class="hx-tk">' + escapeHtml(r.ticker || '-') + '</div><div class="muted">at ' + hxPx(r.anchorPrice) + '</div>' + now + '</div><div class="hx-main">' + body + '</div></div>';
+    }
+
+    // ---- One row per ticker per day: latest Tactical (Open/Mid/Close/7d) + latest Long Term (30d/6mo/1yr/1.5yr); repeats sit behind "earlier runs"
+    const HX_ORDER = ['1d', '7d', '30d', '6mo', '1yr', '1.5yr', '2yr'];
+    const HX_CORE = ['7d', '30d', '6mo', '1yr', '1.5yr'];
+    function hxIsForecast(r) { return r.tab === 'TACTICAL' || r.tab === 'LONG_TERM'; }
+    function hxEmptyRun(r) { return hxIsForecast(r) && !r.sessionForecast && !Object.keys(r.consensus || {}).some(k => HX_DAYS[k]); }
+
+    function hxEntries(list, merge) {
+      const map = new Map(), order = [];
+      list.forEach(r => {
+        const forecast = hxIsForecast(r);
+        if (!forecast && r.tab !== 'DECIDE') { order.push({ single: r }); return; }
+        const grp = (merge && forecast ? 'F' : r.tab) + '|' + (forecast ? hxSym(r.ticker) : String(r.ticker));
+        let e = map.get(grp);
+        if (!e) { e = { T: null, L: null, D: null, older: [] }; map.set(grp, e); order.push(e); }
+        const slot = r.tab === 'TACTICAL' ? 'T' : r.tab === 'LONG_TERM' ? 'L' : 'D';
+        if (!e[slot]) e[slot] = r; else e.older.push(r);
+      });
+      order.forEach(e => { if (e.older) e.older.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)); });
+      return order;
+    }
+    function hxToggleOlder(el) { const k = el.getAttribute('data-k'); hxState.olderOpen[k] = !hxState.olderOpen[k]; hxRender(); }
+    function hxOlder(e) {
+      if (!e.older || !e.older.length) return '';
+      const prim = e.T || e.L || e.D, key = hxKey(prim), open = !!hxState.olderOpen[key];
+      return '<div class="hx-older" data-k="' + escapeHtml(key) + '" onclick="hxToggleOlder(this)">' + (open ? '&#9662; hide' : '&#9656; show') + ' ' + e.older.length + ' earlier run' + (e.older.length === 1 ? '' : 's') + ' of ' + escapeHtml(String(prim.ticker)) + ' today</div>' + (open ? e.older.map(hxRun).join('') : '');
+    }
+    function hxPairRun(T, L) {
+      const prim = T || L;
+      const fmt = r => { const d = new Date(r.timestamp); return isNaN(d) ? '-' : d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+      const lines = (T ? '<div class="hx-time"><span class="hx-caret">&#9662;</span>Tactical ' + fmt(T) + ' &middot; ' + hxPx(T.anchorPrice) + '</div>' : '') +
+                    (L ? '<div class="hx-time">' + (T ? '' : '<span class="hx-caret">&#9662;</span>') + 'Long Term ' + fmt(L) + ' &middot; ' + hxPx(L.anchorPrice) + '</div>' : '');
+      const cur = (T && T.currentPrice != null && T.anchorPrice > 0) ? T : (L && L.currentPrice != null && L.anchorPrice > 0) ? L : null;
+      const now = cur ? '<div class="muted">Now ' + hxPx(cur.currentPrice) + ' (' + hxPct((cur.currentPrice / cur.anchorPrice - 1) * 100, 2) + ')</div>' : '';
+      const cons = k => ((T && T.consensus) || {})[k] != null || ((L && L.consensus) || {})[k] != null;
+      const hs = HX_ORDER.filter(x => HX_CORE.includes(x) || cons(x));
+      const src = x => {
+        const inT = T && (T.consensus || {})[x] != null, inL = L && (L.consensus || {})[x] != null;
+        return HX_DAYS[x] <= 7 ? (inT ? T : inL ? L : T) : (inL ? L : inT ? T : L);
+      };
+      const none = '<td class="hx-cell hx-empty">&ndash;</td>';
+      const cell = (who, isCons) =>
+        HX_SESS.map(s => T ? hxSessCell(T, who, s[0], s[2], isCons) : none).join('') +
+        hs.map(x => { const s = src(x); return s ? hxCell(s, who, x, isCons) : none; }).join('');
+      const agents = [...new Set([...Object.keys((T && T.agentTargets) || {}), ...Object.keys((L && L.agentTargets) || {})])];
+      const head = '<tr><th></th>' + HX_SESS.map(s => '<th>' + s[1] + '</th>').join('') + hs.map(x => '<th>' + escapeHtml(x) + '</th>').join('') + '</tr>';
+      const consRow = '<tr class="hx-cons"><td class="hx-who">Consensus</td>' + cell('CONSENSUS', true) + '</tr>';
+      const rows = agents.map(a => '<tr class="hx-agrow"><td class="hx-who">' + escapeHtml(hxShort(a)) + '</td>' + cell(a, false) + '</tr>').join('');
+      const body = '<table class="hx-grid">' + head + consRow + rows + '</table><div class="hx-more"><span class="hx-m-closed">&#9656; click to see each Stooge&rsquo;s forecast and score</span><span class="hx-m-open">&#9662; click to hide the Stooges</span></div>' + (T ? hxDayPrices(T) : '');
+      const key = hxKey(prim);
+      return '<div class="hx-run' + (hxState.runOpen[key] ? ' open' : '') + '" data-k="' + escapeHtml(key) + '" onclick="hxToggleRun(this)"><div class="hx-left wide">' + lines + '<div class="hx-tk">' + escapeHtml(hxSym(prim.ticker) || String(prim.ticker || '-')) + '</div>' + now + '</div><div class="hx-main">' + body + '</div></div>';
+    }
+    function hxEntry(e, merge) {
+      if (e.single) return hxRun(e.single);
+      if (e.D) return hxRun(e.D) + hxOlder(e);
+      return (merge ? hxPairRun(e.T, e.L) : hxRun(e.T || e.L)) + hxOlder(e);
+    }
+
+    function hxScoreboard(rows) {
+      const fr = rows.filter(r => r.tab === 'TACTICAL' || r.tab === 'LONG_TERM');
+      if (!fr.length) return '';
+      const st = {};
+      const get = k => st[k] || (st[k] = { n: 0, HIT: 0, NEAR: 0, MISS: 0, dok: 0, dbad: 0, beat: 0, eok: 0, ebad: 0 });
+      fr.forEach(r => {
+        Object.entries(r.grades || {}).forEach(([k, hmap]) => Object.values(hmap).forEach(g => {
+          const s = get(k); s.n++; s[g.band]++; if (g.dirOk === true) s.dok++; if (g.dirOk === false) s.dbad++; if (g.beatNaive) s.beat++;
+        }));
+        Object.entries(r.tracking || {}).forEach(([k, hmap]) => Object.values(hmap).forEach(t => {
+          const s = get(k); if (t.dirOk === true) s.eok++; if (t.dirOk === false) s.ebad++;
+        }));
+      });
+      const keys = Object.keys(st).sort((a, b) => a === 'CONSENSUS' ? -1 : b === 'CONSENSUS' ? 1 : a.localeCompare(b));
+      if (!keys.length) return '';
+      const line = keys.map(k => {
+        const s = st[k];
+        return '<tr><td>' + (k === 'CONSENSUS' ? '<strong>Consensus</strong>' : escapeHtml(hxShort(k))) + '</td><td>' + s.n + '</td>' +
+          '<td class="hx-ok">' + s.HIT + '</td><td style="color:var(--yellow)">' + s.NEAR + '</td><td class="hx-bad">' + s.MISS + '</td>' +
+          '<td>' + (s.dok + s.dbad ? '<span class="hx-ok">' + s.dok + '&#10003;</span> <span class="hx-bad">' + s.dbad + '&#10007;</span>' : '-') + '</td>' +
+          '<td>' + (s.n ? s.beat + ' of ' + s.n : '-') + '</td>' +
+          '<td>' + (s.eok + s.ebad ? '<span class="hx-ok">' + s.eok + '&#10003;</span> <span class="hx-bad">' + s.ebad + '&#10007;</span>' : '-') + '</td></tr>';
+      }).join('');
+      return '<table class="hx-score"><thead><tr><th>Scoreboard (current filters)</th><th>Finished</th><th>HIT</th><th>NEAR</th><th>MISS</th><th>Direction</th><th>Beat &ldquo;price stays put&rdquo;</th><th>Early read, open forecasts</th></tr></thead><tbody>' + line + '</tbody></table>' +
+        '<div class="hx-note" style="margin:-10px 0 14px;">Finished = horizons whose date has passed. Early read = open forecasts out to 30 days: is the price moving the way they called it so far? It is only a hint until the horizon closes.</div>';
+    }
+
+    function hxSet(k, v) { hxState[k] = v; hxRender(); }
+
+    function hxRender() {
+      const all = hxState.rows;
+      const cnt = t => all.filter(r => !hxEmptyRun(r) && (t === 'ALL' || r.tab === t)).length;
+      document.getElementById('hxTabs').innerHTML = [['ALL', 'All']].concat(HX_TABS).map(([k, n]) =>
+        '<span class="hx-chip' + (hxState.tab === k ? ' on' : '') + '" onclick="hxSet(\'tab\',\'' + k + '\')">' + n + ' (' + cnt(k) + ')</span>').join('');
+      const syms = [...new Set(all.map(r => hxSym(r.ticker)).filter(Boolean))].sort();
+      const sel = document.getElementById('hxTicker');
+      sel.innerHTML = '<option value="ALL">All tickers</option>' + syms.map(s => '<option value="' + escapeHtml(s) + '"' + (hxState.ticker === s ? ' selected' : '') + '>' + escapeHtml(s) + '</option>').join('');
+      document.getElementById('hxRes').innerHTML = HX_RES.map(([k, n]) =>
+        '<span class="hx-chip' + (hxState.res === k ? ' on' : '') + '" onclick="hxSet(\'res\',\'' + k + '\')">' + n + '</span>').join('');
+
+      const base = all.filter(r => (hxState.tab === 'ALL' || r.tab === hxState.tab) && (hxState.ticker === 'ALL' || hxSym(r.ticker) === hxState.ticker));
+      document.getElementById('hxScore').innerHTML = hxScoreboard(base);
+      const rows = base.filter(r => !hxEmptyRun(r)).filter(r => hxState.res === 'ALL' || hxHas(r, hxState.res))
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      const box = document.getElementById('hxBody');
+      if (!rows.length) { box.innerHTML = '<div class="hx-empty-msg">Nothing matches these filters.</div>'; return; }
+      const total = rows.length;
+      if (!hxState.all && total > HX_CAP) rows.length = HX_CAP;
+
+      const days = new Map();
+      rows.forEach(r => {
+        const d = new Date(r.timestamp);
+        const key = isNaN(d) ? 'Unknown date' : d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+        if (!days.has(key)) days.set(key, []);
+        days.get(key).push(r);
+      });
+      let out = '<div class="hx-bar"><span class="hx-chip" onclick="hxExpandAll(true)">Expand all</span><span class="hx-chip" onclick="hxExpandAll(false)">Collapse all</span><span class="hx-lbl">Click a day, a section or a run to open it. Runs show the consensus first.</span></div>';
+      const dayNames = [...days.keys()];
+      if (dayNames.join('|') !== hxState.daysSeen.join('|')) {
+        dayNames.forEach((d, i) => { if (!(d in hxState.dayShut)) hxState.dayShut[d] = i > 0; });
+        hxState.daysSeen = dayNames;
+      }
+      let di = 0;
+      days.forEach((list, day) => {
+        const shut = !!hxState.dayShut[day];
+        out += '<div class="hx-date' + (shut ? ' shut' : '') + '" onclick="hxToggleDay(' + (di++) + ')"><span><span class="hx-caret">&#9662;</span>' + escapeHtml(day) + '</span><span class="muted">' + list.length + ' run' + (list.length === 1 ? '' : 's') + '</span></div>';
+        if (shut) return;
+        const merge = hxState.tab === 'ALL';
+        const ents = hxEntries(list, merge);
+        const secOf = e => e.single ? (['GUT_CHECK'].includes(e.single.tab) ? e.single.tab : 'OTHER') : e.D ? 'DECIDE' : merge ? 'FORECAST' : (e.T ? 'TACTICAL' : 'LONG_TERM');
+        const sec = (tk, tn, part) => {
+          const sk = day + '|' + tk, sShut = !!hxState.secShut[sk];
+          return '<div class="hx-sec ' + tk + (sShut ? ' shut' : '') + '" data-d="' + escapeHtml(day) + '" data-t="' + tk + '" onclick="hxToggleSec(this.getAttribute(\'data-d\'), this.getAttribute(\'data-t\'))"><span class="hx-caret">&#9662;</span>' + tn + ' &middot; ' + part.length + '</div>' + (sShut ? '' : part.map(e => hxEntry(e, merge)).join(''));
+        };
+        const secList = merge ? [['DECIDE', 'Decide'], ['FORECAST', 'Forecasts'], ['GUT_CHECK', 'Gut Check'], ['OTHER', 'Other']]
+                              : HX_TABS.concat([['OTHER', 'Other']]);
+        secList.forEach(([tk, tn]) => {
+          const part = ents.filter(e => secOf(e) === tk);
+          if (part.length) out += sec(tk, tn, part);
+        });
+      });
+      if (total > rows.length) out += '<div class="hx-empty-msg">Showing the newest ' + rows.length + ' of ' + total + ' runs. <span class="hx-chip" onclick="hxSet(\'all\', true)">Show all</span></div>';
+      box.innerHTML = out;
+    }
+
     async function loadHistory() {
       hideAllViews();
       document.getElementById('historyView').style.display = 'block';
       document.getElementById('tabHistory').classList.add('active');
-
-      const body = document.getElementById('historyBody');
-      body.innerHTML = `<tr><td colspan="6" class="muted">Loading history...</td></tr>`;
-
+      const box = document.getElementById('hxBody');
+      box.innerHTML = '<div class="hx-empty-msg">Loading history...</div>';
       try {
         const res = await fetch('/api/board/history');
         const rows = await res.json();
         if (!Array.isArray(rows) || rows.length === 0) {
-          body.innerHTML = `<tr><td colspan="6" class="muted">No logged runs yet. Run a council forecast or Gut-Check first.</td></tr>`;
+          hxState.rows = [];
+          document.getElementById('hxScore').innerHTML = '';
+          box.innerHTML = '<div class="hx-empty-msg">No logged runs yet. Run a council forecast or Gut-Check first.</div>';
           return;
         }
-        const sorted = [...rows].reverse();
-        body.innerHTML = sorted.map(r => {
-          const ts = r.timestamp ? new Date(r.timestamp).toLocaleString() : '-';
-          if (r.tab === 'GUT_CHECK') {
-            const vBadge = `<span class="badge ${escapeHtml(r.verdict || 'BE_COOL')}">${escapeHtml(r.verdict || 'BE_COOL')}</span>`;
-            const agents = Object.entries(r.agentTargets || {})
-              .map(([name, v]) => `<div><span class="muted">${escapeHtml(name)}:</span> ${escapeHtml(v)}</div>`).join('');
-            return `
-              <tr>
-                <td class="muted">${escapeHtml(ts)}</td>
-                <td><strong>${escapeHtml(r.ticker || '-')}</strong></td>
-                <td>GUT_CHECK</td>
-                <td>$${r.anchorPrice ?? '-'}</td>
-                <td>${vBadge}<div class="muted">"${escapeHtml(r.impulse || '')}"</div></td>
-                <td>${agents}</td>
-              </tr>
-            `;
-          }
-          const cons = Object.entries(r.consensus || {})
-            .map(([k, v]) => `<strong>${escapeHtml(k)}:</strong> $${v}`).join(' | ');
-          const agents = Object.entries(r.agentTargets || {})
-            .map(([name, map]) => {
-              const vals = Object.entries(map || {}).map(([k, v]) => `${k}: $${v}`).join(', ');
-              return `<div><span class="muted">${escapeHtml(name)}:</span> ${escapeHtml(vals)}</div>`;
-            }).join('');
-          return `
-            <tr>
-              <td class="muted">${escapeHtml(ts)}</td>
-              <td><strong>${escapeHtml(r.ticker || '-')}</strong></td>
-              <td>${escapeHtml(r.tab || '-')}</td>
-              <td>$${r.anchorPrice ?? '-'}</td>
-              <td>${cons || '-'}</td>
-              <td>${agents || '-'}</td>
-            </tr>
-          `;
-        }).join('');
+        hxState.rows = rows;
+        hxRender();
       } catch (e) {
-        body.innerHTML = `<tr><td colspan="6" class="sig-RED">Failed to load history: ${escapeHtml(e.message)}</td></tr>`;
+        box.innerHTML = '<div class="sig-RED hx-empty-msg">Failed to load history: ' + escapeHtml(e.message) + '</div>';
       }
     }
 
@@ -977,9 +1476,10 @@
         const judge = d.judge || {};
         const vClass = d.verdict === 'LONG' ? 'BE_COOL' : d.verdict === 'SHORT' ? 'HARD_STOP' : 'TRIM';
         const votesHtml = (d.round2 || []).map(r =>
-          `<div class="card"><h3>${escapeHtml(r.agentName)} <span class="badge ${r.stance === 'LONG' ? 'BE_COOL' : r.stance === 'SHORT' ? 'HARD_STOP' : 'TRIM'}">${escapeHtml(r.stance)} ${r.confidence}</span></h3>
-           <p class="muted"><strong>Strongest Counter:</strong> ${escapeHtml(r.strongestOpposing || '')}</p>
-           <p>${escapeHtml(r.rebuttalOrUpdate || '')}</p></div>`
+          `<div class="card foldable"><h3>${escapeHtml(r.agentName)} <span class="badge ${r.stance === 'LONG' ? 'BE_COOL' : r.stance === 'SHORT' ? 'HARD_STOP' : 'TRIM'}">${escapeHtml(r.stance)} ${r.confidence}</span></h3>
+           <p>${escapeHtml(r.rebuttalOrUpdate || '')}</p>
+           <div class="fold-more"><p class="muted"><strong>Strongest Counter:</strong> ${escapeHtml(r.strongestOpposing || '')}</p></div>
+           <div class="fold-hint"><span class="h-closed">&#9656; click for the strongest counter</span><span class="h-open">&#9662; click to hide</span></div></div>`
         ).join('');
 
         const flaggedHtml = (Array.isArray(judge.flaggedClaims) && judge.flaggedClaims.length > 0)
@@ -995,11 +1495,12 @@
             </div>
             <button class="tab-btn" style="padding:4px 10px;font-size:12px;" onclick="document.getElementById('decisionCardPanel').style.display='none'">Close</button>
           </div>
-          <div class="predict-stats">
+          <div class="foldable"><div class="fold-hint" style="font-size:12px;"><span class="h-closed">&#9656; Fact sheet and risk strips (click to open)</span><span class="h-open">&#9662; Fact sheet and risk strips (click to hide)</span></div>
+          <div class="fold-more"><div class="predict-stats">
             <div class="stat-box"><span class="muted">Frozen Fact Sheet (F2/F3/F4)</span><strong>${escapeHtml(fs.F2_underlying || d.underlying)}</strong><span class="muted">IV: ${escapeHtml(fs.F3_annualIV_DVOL || '-')}</span><br/><span class="sig-YELLOW">${escapeHtml(fs.F4_2xDecay_2d_both_ETFs || '')}</span></div>
             <div class="stat-box"><span class="muted">Both ETF Risk Strips (F5/F6)</span><div class="muted" style="font-size:11px;"><strong>Long:</strong> ${escapeHtml(Object.entries(fs).find(([k])=>k.startsWith('F5_'))?.[1] || '-')}</div><div class="muted" style="font-size:11px;margin-top:4px;"><strong>Short:</strong> ${escapeHtml(Object.entries(fs).find(([k])=>k.startsWith('F6_'))?.[1] || '-')}</div></div>
             <div class="stat-box"><span class="muted">Core Crux (Measurable)</span><span>${escapeHtml(judge.crux || '-')}</span></div>
-          </div>
+          </div></div></div>
           ${d.redTeamDissent ? `<div class="banner banner-red" style="margin:8px 0;"><strong>${escapeHtml(d.redTeamDissent)}</strong></div>` : ''}
           ${flaggedHtml}
           ${d.positionAction ? `<div class="banner" style="margin:8px 0;"><strong>Position Action:</strong> ${escapeHtml(d.positionAction)}</div>` : ''}

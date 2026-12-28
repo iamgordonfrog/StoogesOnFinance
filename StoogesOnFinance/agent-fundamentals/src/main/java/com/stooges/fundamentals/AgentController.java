@@ -21,6 +21,13 @@ public class AgentController {
     private static final String PERSONA = "Earnings / Valuation / Balance Sheet & Margins";
     private static final String GUT_CHECK_LENS = "Thesis-Breaker Check: answer one question — did anything actually break or change in the underlying company/asset thesis today, or is the price just drifting on noise?";
 
+    // 2x Decision Desk configuration (decision calls use this lens, NOT the council persona with its bear-case mandate)
+    private static final String DECISION_LENS = "Positioning, flows and sentiment as provided in the fact sheet (funding, open interest, options put/call, Fear & Greed for crypto). No earnings, valuation, on-chain or network-usage data is supplied: never invent any.";
+    private static final List<String> R1_FACT_PREFIXES = List.of("F1_", "F2_", "F3_", "F6_", "F7_", "F9_", "F10_");
+    private static final String OPPOSING_TASK = "quote or closely paraphrase (max 40 words) the single strongest point from ANOTHER agent that argues against YOUR Round 1 stance, and name the agent. If every agent holds your stance, write the strongest fact-based case against it yourself, citing fact IDs. Never answer none.";
+    private static final String RED_TEAM_BLOCK = "";
+    private static final String COUNTER_FIELD = "";
+
     @Value("${gemini.api-key}")
     private String apiKey;
 
@@ -73,6 +80,7 @@ public class AgentController {
             CRITICAL: Retrieve live data FIRST using getLiveQuote(%s), getPriceHistory(%s, "1mo"), and Google Search
             BEFORE writing any claim. Check marketState/timestamp on quotes—do NOT call a closed-market price LIVE.
             Verify latest 10-Q/earnings figures, peak-cycle margin risk, forward P/E consistency, and upcoming regulatory/ex-div catalysts (e.g., export controls, Dec 2026).
+            If the Role Directive contains a LIVE DERIVATIVES FACT SHEET, treat its numbers as authoritative for funding, open interest, put/call, DVOL and Fear & Greed, quote them with their venue label, and do not search for them. If it contains a LIVE PRICE FACT SHEET, quote returns and moving averages only from it and never state different ones. Put/call below 1 means call-heavy, not defensive hedging.
             Ticker: %s | Tab: %s | Anchor Price: $%s
             Search Focus: %s
             %s
@@ -155,12 +163,36 @@ public class AgentController {
         Object wave2 = req.getOrDefault("wave2Queries", List.of());
         String roleDirective = String.valueOf(req.getOrDefault("roleDirective", "")).trim();
         String ethScenarioPrompt = String.valueOf(req.getOrDefault("ethScenarioPrompt", "")).trim();
+        // Optional intraday session forecast (Tactical only): the board lists which of open / midday / close are still ahead
+        List<String> sessionSlots = new ArrayList<>();
+        if (req.get("sessionSlots") instanceof List<?> sl) {
+            for (Object o : sl) {
+                String k = String.valueOf(o).trim().toLowerCase();
+                if (k.equals("open") || k.equals("midday") || k.equals("close")) sessionSlots.add(k);
+            }
+        }
+        String sessionNote = String.valueOf(req.getOrDefault("sessionNote", "")).trim();
+        String sessionRule = sessionSlots.isEmpty() ? "" :
+            "5. SESSION PRICES: " + sessionNote + " Put ONE number per listed key in \"sessionPrices\" (" + String.join(", ", sessionSlots)
+            + "). They are scored later against the real traded price at that moment, so give your honest best estimate, not the anchor by default and not a copy of another agent. Intraday moves are small; keep them consistent with your 1d forecast.";
+        String sessionTemplate = sessionSlots.isEmpty() ? "" :
+            ",\n  \"sessionPrices\": { " + String.join(", ", sessionSlots.stream().map(k -> "\"" + k + "\": 0.00").toList()) + " }";
 
         List<String> tfs = tab.equals("LONG_TERM")
             ? List.of("6mo", "1yr", "1.5yr", "2yr")
             : List.of("1d", "7d", "30d");
+        // The board may ask for its own list of horizons; other callers keep the defaults above
+        if (req.get("horizons") instanceof List<?> hl) {
+            List<String> custom = new ArrayList<>();
+            for (Object o : hl) {
+                String t = String.valueOf(o).trim();
+                if (List.of("1d", "7d", "30d", "6mo", "1yr", "1.5yr", "2yr").contains(t) && !custom.contains(t)) custom.add(t);
+            }
+            if (!custom.isEmpty()) tfs = custom;
+        }
 
         String tfTemplate = String.join(", ", tfs.stream().map(t -> "\"" + t + "\": 0.00").toList());
+        String tfDirTemplate = String.join(", ", tfs.stream().map(t -> "\"" + t + "\": \"UP|DOWN|FLAT\"").toList());
         String prompt = """
             You are %s (%s) finalizing your forecast for %s from anchor price $%s.
             Use getLiveQuote(symbol), getPriceHistory(symbol, range), and Google Search to verify: %s
@@ -171,17 +203,21 @@ public class AgentController {
             1. Your numeric prices MUST match the tone of your rationale (no bearish text with all-up numbers).
             2. In "rationale", state an explicit Bear / Base / Bull range that BRACKETS anchorPrice (Bear < anchorPrice < Bull), do NOT extrapolate straight-line equal steps across horizons, and include ONE coherent invalidation trigger (remember: lower EPS RAISES P/E). For equities ONLY, use ANNUALIZED full-year EPS (NEVER plug a single quarter like $42 or $43.50 into an annual P/E; for NVDA whose FY27 ends in January, use FY28 forward EPS) and do not treat a single analyst tweet (e.g., death-cross -40%% drop) as established canon or invent unverified claims. For crypto (-USD), NEVER mention earnings, EPS, P/E, or buybacks. Always speak strictly in FIRST PERSON.
             3. In "wave2VerificationNote", cite exact verified numbers with explicit definitions (trailing 4Q vs FY27/FY28 consensus EPS, Put/Call labeled as OI vs Volume with expiry, Net Gamma with explicit units, spot vs contract pricing, and marketState). Never cite another agent's R1 claim as independent proof. Ensure every horizon forecast sits inside your stated Bear–Bull range and spell it "Bear/Base/Bull" (never "Url").
+            4. In "directionCall", commit FIRST to a one-word base-case direction per timeframe relative to the anchor price (UP, DOWN or FLAT). Your numeric price MUST agree with it: UP means above the anchor, DOWN means below the anchor. If the Role Directive contains a LIVE DERIVATIVES FACT SHEET, quote funding, open interest, put/call, DVOL and Fear & Greed ONLY from it, with its venue label, and do not search for them; where it says UNAVAILABLE write "no data". If it contains a LIVE PRICE FACT SHEET, quote returns and moving averages ONLY from it. Put/call below 1 means call-heavy, not defensive hedging.
+            %s
             Output STRICT JSON only with EXACTLY ONE numeric base price per timeframe:
             {
+              "directionCall": { %s },
               "pricesByTimeframe": { %s },
               "rationale": "1-2 sentences anchored on $%s with Bear/Base/Bull range + invalidation trigger.",
-              "wave2VerificationNote": "1 sentence on verified facts & marketState."
+              "wave2VerificationNote": "1 sentence on verified facts & marketState."%s
             }
             """.formatted(
                 DISPLAY_NAME, PERSONA, ticker, anchor, wave2, tab, tfs,
                 roleDirective.isEmpty() ? "" : "Role Directive: " + roleDirective,
                 ethScenarioPrompt.isEmpty() ? "" : "Scenario Focus: " + ethScenarioPrompt,
-                tfTemplate, anchor
+                sessionRule,
+                tfDirTemplate, tfTemplate, anchor, sessionTemplate
             );
 
         TokenUsage usage = new TokenUsage();
@@ -195,10 +231,22 @@ public class AgentController {
                     prices.put(tf, pNode.get(tf).decimalValue());
                 }
             }
+            JsonNode spNode = root.path("sessionPrices");
+            for (String k : sessionSlots) {
+                if (spNode.has(k) && spNode.get(k).isNumber()) prices.put(k, spNode.get(k).decimalValue());
+            }
+            Map<String, String> calls = new LinkedHashMap<>();
+            JsonNode dcNode = root.path("directionCall");
+            for (String tf : tfs) {
+                if (dcNode.has(tf)) {
+                    calls.put(tf, dcNode.get(tf).asText("").trim().toUpperCase());
+                }
+            }
             return Map.of(
                 "agentId", AGENT_ID,
                 "agentName", DISPLAY_NAME,
                 "pricesByTimeframe", prices,
+                "directionCall", calls,
                 "rationale", root.path("rationale").asText(""),
                 "wave2VerificationNote", root.path("wave2VerificationNote").asText(""),
                 "usage", usage.toMap()
@@ -278,59 +326,61 @@ public class AgentController {
     }
 
 
+    // ------------------------------------------------------------------ 2x Decision Desk (position-blind, no tools, JSON mode)
+
     @PostMapping("/decide-r1")
     public Map<String, Object> decideRound1(@RequestBody Map<String, Object> req) {
         String ticker = String.valueOf(req.getOrDefault("ticker", "ETH-USD"));
-        String etf = String.valueOf(req.getOrDefault("etf", "ETHD"));
         String holdWindow = String.valueOf(req.getOrDefault("holdWindow", "Mon open -> Tue close"));
-        Object factSheet = req.getOrDefault("factSheet", Map.of());
+        Map<String, Object> mySheet = sliceFacts(req.get("factSheet"), R1_FACT_PREFIXES);
 
         String prompt = """
-            You are %s (%s) on the Stooges 2x Decision Desk.
-            Your Role Subset: %s
-            Target: %s (2x ETF: %s) | Hold Window: %s
-            FROZEN FACT SHEET (cite fact IDs like F2, F4, F6 ONLY. Never quote a number not in the fact sheet. 2x daily-reset drag hurts BOTH Long and Inverse ETFs—it is never an edge for either. Fidelity stops cannot fire overnight; they gap at the 9:30 ET open. Catalysts >7 days away are irrelevant to a 2-day hold unless you explain the mechanism. Ban circular arguments like "price is above the stop distance".):
+            You are %s on the Stooges 2x Decision Desk. Your lens: %s
+            Question: over the hold window "%s", will the underlying %s end HIGHER (LONG), LOWER (SHORT), or is there NO CLEAR EDGE (FLAT)?
+            You do not know anyone's position or stop. Judge only the direction of the underlying.
+
+            FROZEN FACT SHEET (code-built, your slice; the ONLY allowed source of facts):
             %s
 
-            Round 1 Task:
-            Take a clear stance (LONG, SHORT, or FLAT) on the UNDERLYING (%s) for the hold window %s.
-            Provide confidence 0-100, EXACTLY 3 evidence bullets referencing ONLY the Fact Sheet (or clearly sourced web facts),
-            and ONE measurable invalidation condition inside the hold window.
-            Respond STRICT JSON only:
-            {"stance": "FLAT", "confidence": 50, "bullets": ["...", "...", "..."], "invalidation": "..."}
-            """.formatted(DISPLAY_NAME, PERSONA, "Positioning, funding rate, open interest, and balance-sheet/valuation context.", ticker, etf, holdWindow, factSheet, ticker, holdWindow);
+            RULES:
+            1. Every bullet must cite a fact ID (F2, F9, ...) and use only numbers that appear in the fact sheet. If a fact says UNAVAILABLE, write "no data" and never estimate it. Do not search the web.
+            2. The noise ladder, model vol, touch probabilities and decay are SYMMETRIC risk measures. They say nothing about direction. Never use them as evidence for LONG or SHORT.
+            3. 2x daily-reset decay hurts BOTH long and inverse ETFs. Fidelity cannot fire stops overnight; orders gap at the 9:30 AM ET open.
+            4. Catalysts more than 7 days away are irrelevant to this window unless a fact shows a mechanism that acts inside it. Judge every catalyst by size: a dividend under 0.1 percent of the price, or any event with no stated price impact, is immaterial. Read F9 howToReadPutCall literally: put/call below 1 is call-heavy, not defensive.
+            5. Over about 2 days a volatile underlying is mostly noise. Choose LONG or SHORT only if at least two of your bullets point the same way with specific facts; otherwise answer FLAT.
+            6. Confidence is your probability (0-100) that the underlying ends the window on the side you named. 50 = coin flip, 60 = weak edge, 70 = strong edge, above 75 is almost never justified. For FLAT, give your confidence that there is no tradable edge.
+            Respond with STRICT JSON only:
+            {"stance": "LONG|SHORT|FLAT", "confidence": 55, "bullets": ["F? ...", "F? ...", "F? ..."], "invalidation": "one measurable condition inside the window"}
+            """.formatted(DISPLAY_NAME, DECISION_LENS, holdWindow, ticker, toJson(mySheet));
 
         TokenUsage usage = new TokenUsage();
-        String raw = callGeminiAgentic(prompt, usage);
+        String raw = callGeminiPlain(prompt, usage, 0.5);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("agentId", AGENT_ID);
+        out.put("agentName", DISPLAY_NAME);
+        out.put("usage", usage.toMap());
         try {
-            JsonNode n = mapper.readTree(stripFences(raw));
-            String stance = n.path("stance_final").asText(n.path("stance").asText("FLAT")).trim().toUpperCase();
-            if (!List.of("LONG", "SHORT", "FLAT").contains(stance)) stance = "FLAT";
-            int conf = Math.max(0, Math.min(100, n.path("conf_final").asInt(n.path("confidence").asInt(50))));
+            JsonNode n = parseDecisionJson(raw);
+            String stance = n.path("stance").asText("").trim().toUpperCase();
+            boolean ok = List.of("LONG", "SHORT", "FLAT").contains(stance) && n.has("confidence");
+            int conf = Math.max(0, Math.min(100, n.path("confidence").asInt(0)));
             List<String> bullets = new ArrayList<>();
             if (n.path("bullets").isArray()) {
                 n.path("bullets").forEach(b -> bullets.add(b.asText("")));
             }
-            return Map.of(
-                "agentId", AGENT_ID,
-                "agentName", DISPLAY_NAME,
-                "stance", stance,
-                "confidence", conf,
-                "bullets", bullets,
-                "invalidation", n.path("invalidation").asText(""),
-                "usage", usage.toMap()
-            );
+            out.put("stance", ok ? stance : "FLAT");
+            out.put("confidence", ok ? conf : 0);
+            out.put("bullets", bullets);
+            out.put("invalidation", n.path("invalidation").asText(""));
+            out.put("valid", ok && !bullets.isEmpty());
         } catch (Exception e) {
-            return Map.of(
-                "agentId", AGENT_ID,
-                "agentName", DISPLAY_NAME,
-                "stance", "FLAT",
-                "confidence", 40,
-                "bullets", List.of("Parse fallback: " + raw),
-                "invalidation", "",
-                "usage", usage.toMap()
-            );
+            out.put("stance", "FLAT");
+            out.put("confidence", 0);
+            out.put("bullets", List.of("Parse failure: " + abbreviate(raw)));
+            out.put("invalidation", "");
+            out.put("valid", false);
         }
+        return out;
     }
 
     @PostMapping("/decide-r2")
@@ -340,95 +390,204 @@ public class AgentController {
         Object factSheet = req.getOrDefault("factSheet", Map.of());
         Object allR1 = req.getOrDefault("round1", List.of());
 
+        String ownStance = "FLAT";
+        int ownConf = 0;
+        if (allR1 instanceof List<?> list) {
+            for (Object o : list) {
+                if (o instanceof Map<?, ?> m && DISPLAY_NAME.equals(String.valueOf(m.get("agentName")))) {
+                    ownStance = String.valueOf(m.get("stance"));
+                    ownConf = toInt(m.get("confidence"), 0);
+                }
+            }
+        }
+
         String prompt = """
-            You are %s (%s) in Round 2 (real debate) for %s | Hold Window: %s.
-            FROZEN FACT SHEET: %s
-            ALL ROUND 1 STANCES: %s
+            You are %s. Your lens: %s
+            Round 2 (debate) on the underlying %s for the hold window "%s".
+            FROZEN FACT SHEET (full, code-built):
+            %s
+            ROUND 1 ENTRIES FROM ALL AGENTS (JSON):
+            %s
+            YOUR OWN ROUND 1: stance %s, confidence %d.
 
             Task:
-            1. Quote the STRONGEST opposing point made by another agent in Round 1.
-            2. State plainly what point you drop or update (or why you hold firm).
-            3. Give your updated stance (LONG, SHORT, or FLAT) and updated confidence (0-100).
-            Do NOT concede just to be polite—only update if the evidence warrants it.
-            Respond STRICT JSON only:
-            {"strongestOpposing": "...", "rebuttalOrUpdate": "...", "stance_R1": "FLAT", "conf_R1": 50, "stance_final": "FLAT", "conf_final": 50, "what_changed": "none or specific delta"}
-            """.formatted(DISPLAY_NAME, PERSONA, ticker, holdWindow, factSheet, allR1);
+            1. "strongestOpposing": %s
+            2. "rebuttalOrUpdate": at most 60 words. Say what you drop or keep and why, citing fact IDs.
+            3. Give your final stance and confidence.
+            RULES:
+            - Agreement among agents is NOT evidence. Change your stance or confidence only because of a specific fact in the sheet that you missed or misread, and name it in "what_changed". Do not hold firm out of habit and do not concede to be polite.
+            - Same rules as Round 1: cite fact IDs, use no number outside the sheet, never use risk ladders (noise ladder, touch odds, vol, decay) as directional evidence, and do not search the web.
+            %s
+            Respond with STRICT JSON only:
+            {"strongestOpposing": "...", "rebuttalOrUpdate": "...", "stance_final": "LONG|SHORT|FLAT", "conf_final": 55, "what_changed": "nothing, or the specific fact"%s}
+            """.formatted(DISPLAY_NAME, DECISION_LENS, ticker, holdWindow, toJson(factSheet), toJson(allR1),
+                ownStance, ownConf, OPPOSING_TASK, RED_TEAM_BLOCK, COUNTER_FIELD);
 
         TokenUsage usage = new TokenUsage();
-        String raw = callGeminiAgentic(prompt, usage);
+        String raw = callGeminiPlain(prompt, usage, 0.3);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("agentId", AGENT_ID);
+        out.put("agentName", DISPLAY_NAME);
+        out.put("usage", usage.toMap());
+        out.put("stanceR1", ownStance);
+        out.put("confR1", ownConf);
         try {
-            JsonNode n = mapper.readTree(stripFences(raw));
-            String stance = n.path("stance_final").asText(n.path("stance").asText("FLAT")).trim().toUpperCase();
-            if (!List.of("LONG", "SHORT", "FLAT").contains(stance)) stance = "FLAT";
-            int conf = Math.max(0, Math.min(100, n.path("conf_final").asInt(n.path("confidence").asInt(50))));
-            return Map.of(
-                "agentId", AGENT_ID,
-                "agentName", DISPLAY_NAME,
-                "strongestOpposing", n.path("strongestOpposing").asText(""),
-                "rebuttalOrUpdate", n.path("rebuttalOrUpdate").asText(""),
-                "stance", stance,
-                "confidence", conf,
-                "usage", usage.toMap()
-            );
+            JsonNode n = parseDecisionJson(raw);
+            String stance = n.path("stance_final").asText("").trim().toUpperCase();
+            boolean ok = List.of("LONG", "SHORT", "FLAT").contains(stance) && n.has("conf_final");
+            int conf = Math.max(0, Math.min(100, n.path("conf_final").asInt(0)));
+            out.put("strongestOpposing", n.path("strongestOpposing").asText(""));
+            out.put("rebuttalOrUpdate", n.path("rebuttalOrUpdate").asText(""));
+            out.put("stance", ok ? stance : "FLAT");
+            out.put("confidence", ok ? conf : 0);
+            out.put("whatChanged", n.path("what_changed").asText(""));
+            out.put("counterStrength", Math.max(0, Math.min(100, n.path("counterStrength").asInt(0))));
+            out.put("valid", ok);
         } catch (Exception e) {
-            return Map.of(
-                "agentId", AGENT_ID,
-                "agentName", DISPLAY_NAME,
-                "strongestOpposing", "",
-                "rebuttalOrUpdate", raw,
-                "stance", "FLAT",
-                "confidence", 40,
-                "usage", usage.toMap()
-            );
+            out.put("strongestOpposing", "");
+            out.put("rebuttalOrUpdate", "Parse failure: " + abbreviate(raw));
+            out.put("stance", "FLAT");
+            out.put("confidence", 0);
+            out.put("whatChanged", "");
+            out.put("counterStrength", 0);
+            out.put("valid", false);
         }
+        return out;
     }
 
     @PostMapping("/judge")
     public Map<String, Object> judgeDecision(@RequestBody Map<String, Object> req) {
         String ticker = String.valueOf(req.getOrDefault("ticker", "ETH-USD"));
-        String etf = String.valueOf(req.getOrDefault("etf", "ETHD"));
         String holdWindow = String.valueOf(req.getOrDefault("holdWindow", "Mon open -> Tue close"));
         Object factSheet = req.getOrDefault("factSheet", Map.of());
         Object r2 = req.getOrDefault("round2", List.of());
 
         String prompt = """
-            You are the impartial Stooges JUDGE for %s (2x ETF: %s | Hold Window: %s).
-            Do NOT forecast prices. Your job is strictly to audit the debate.
-            FROZEN FACT SHEET: %s
-            ROUND 2 FINAL VOTES & REBUTTALS: %s
+            You are the impartial Stooges JUDGE for %s over the hold window "%s". You do NOT forecast prices and you do NOT vote.
+            FROZEN FACT SHEET:
+            %s
+            FINAL STANCES AND ARGUMENTS (JSON):
+            %s
 
-            Task:
-            1. State the 1 core CRUX as a MEASURABLE condition (e.g., "ETH holds >$1,548 at the open"), NOT a question.
-            2. Flag ONLY claims that are factually wrong or NOT in the Frozen Fact Sheet (empty list is fine). Do NOT flag correct claims.
-            3. Summarize the minority report (strongest dissenting argument).
-            4. Note that the final verdict (LONG / SHORT / NO_TRADE) is enforced by code (2/3 majority AND mean confidence >= 65).
-            Respond STRICT JSON only:
-            {"crux": "...", "flaggedClaims": ["..."], "minorityReport": "..."}
-            """.formatted(ticker, etf, holdWindow, factSheet, r2);
+            Task: state the ONE core crux as a single MEASURABLE statement that, if it is true when the window ends, shows the LONG side was right, and if false shows the SHORT side was right.
+            Use only a level or metric that appears in the fact sheet, or "the underlying closes the window above its starting price".
+            It must be a statement, not a question, and must contain no number that is not in the fact sheet.
+            Respond with STRICT JSON only:
+            {"crux": "..."}
+            """.formatted(ticker, holdWindow, toJson(factSheet), toJson(r2));
 
         TokenUsage usage = new TokenUsage();
-        String raw = callGeminiAgentic(prompt, usage);
+        String raw = callGeminiPlain(prompt, usage, 0.2);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("usage", usage.toMap());
         try {
-            JsonNode n = mapper.readTree(stripFences(raw));
-            List<String> flags = new ArrayList<>();
-            if (n.path("flaggedClaims").isArray()) {
-                n.path("flaggedClaims").forEach(f -> flags.add(f.asText("")));
-            }
-            return Map.of(
-                "crux", n.path("crux").asText(""),
-                "flaggedClaims", flags,
-                "minorityReport", n.path("minorityReport").asText(""),
-                "usage", usage.toMap()
-            );
+            JsonNode n = parseDecisionJson(raw);
+            out.put("crux", n.path("crux").asText(""));
         } catch (Exception e) {
-            return Map.of(
-                "crux", raw,
-                "flaggedClaims", List.of(),
-                "minorityReport", "",
-                "usage", usage.toMap()
-            );
+            out.put("crux", "");
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ decision helpers
+
+    private String toJson(Object o) {
+        try {
+            return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(o);
+        } catch (Exception e) {
+            return String.valueOf(o);
         }
     }
+
+    private Map<String, Object> sliceFacts(Object sheet, List<String> prefixes) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (!(sheet instanceof Map<?, ?> m)) return out;
+        for (Map.Entry<?, ?> e : m.entrySet()) {
+            String k = String.valueOf(e.getKey());
+            for (String p : prefixes) {
+                if (k.startsWith(p)) {
+                    out.put(k, e.getValue());
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    private static int toInt(Object o, int dflt) {
+        if (o == null) return dflt;
+        try {
+            return (int) Math.round(Double.parseDouble(String.valueOf(o)));
+        } catch (NumberFormatException e) {
+            return dflt;
+        }
+    }
+
+    private static String abbreviate(String s) {
+        if (s == null) return "";
+        String t = s.replaceAll("\\s+", " ").trim();
+        return t.length() > 160 ? t.substring(0, 160) + "..." : t;
+    }
+
+    /** Parse model JSON without the regex "typo repair" in stripFences (it can corrupt text inside string values). */
+    private JsonNode parseDecisionJson(String raw) throws Exception {
+        String t = raw == null ? "" : raw.trim();
+        t = t.replaceAll("(?s)^```(?:json)?\\s*", "").replaceAll("(?s)\\s*```$", "");
+        int start = t.indexOf('{');
+        int end = t.lastIndexOf('}');
+        if (start >= 0 && end > start) {
+            t = t.substring(start, end + 1);
+        }
+        try {
+            return mapper.readTree(t);
+        } catch (Exception first) {
+            return mapper.readTree(stripFences(raw == null ? "{}" : raw));
+        }
+    }
+
+    /** Tool-free, JSON-mode Gemini call with retry/backoff. Used by the Decision Desk so every sample sees the same frozen facts. */
+    private String callGeminiPlain(String prompt, TokenUsage usage, double temperature) {
+        String uri = baseUrl + "/models/" + model + ":generateContent?key=" + apiKey;
+        Map<String, Object> body = Map.of(
+            "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", prompt)))),
+            "generationConfig", Map.of("temperature", temperature, "responseMimeType", "application/json")
+        );
+        String lastError = "unknown";
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                String resp = restClient.post()
+                    .uri(uri)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .body(String.class);
+                JsonNode root = mapper.readTree(resp);
+                usage.add(root.path("usageMetadata"));
+                JsonNode parts = root.path("candidates").path(0).path("content").path("parts");
+                StringBuilder sb = new StringBuilder();
+                if (parts.isArray()) {
+                    for (JsonNode part : parts) {
+                        if (part.has("text") && !part.path("thought").asBoolean(false)) {
+                            sb.append(part.get("text").asText(""));
+                        }
+                    }
+                }
+                if (sb.length() > 0) return sb.toString();
+                lastError = "empty response";
+            } catch (Exception e) {
+                lastError = String.valueOf(e.getMessage());
+                System.err.println("GEMINI PLAIN ERROR [" + DISPLAY_NAME + "] attempt " + (attempt + 1) + ": " + lastError);
+            }
+            try {
+                Thread.sleep(1000L * (attempt + 1));
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        return "{\"error\": \"" + lastError.replace("\\", " ").replace("\"", "'") + "\"}";
+    }
+
 
     private String callGeminiAgentic(String prompt, TokenUsage usage) {
         String uri = baseUrl + "/models/" + model + ":generateContent?key=" + apiKey;

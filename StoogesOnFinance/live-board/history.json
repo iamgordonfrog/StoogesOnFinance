@@ -1,1 +1,1760 @@
-[ ]
+[ {
+  "timestamp" : "2026-12-28T17:49:49.600609Z",
+  "ticker" : "NBIS",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 91.39,
+  "consensus" : {
+    "30d" : 86.5,
+    "6mo" : 91.67,
+    "1yr" : 124.5,
+    "1.5yr" : 175.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "30d" : 82.5,
+      "6mo" : 75.0,
+      "1yr" : 68.5,
+      "1.5yr" : 125.0
+    },
+    "Agent_Fundamentals" : {
+      "30d" : 98.5,
+      "6mo" : 135.0,
+      "1yr" : 170.0,
+      "1.5yr" : 215.0
+    },
+    "Agent_Quant" : {
+      "30d" : 78.5,
+      "6mo" : 65.0,
+      "1yr" : 135.0,
+      "1.5yr" : 185.0
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 78.5,
+          "max" : 98.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 65.0,
+          "max" : 115.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 65.0,
+          "max" : 160.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 115.0,
+          "max" : 210.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 98.5,
+          "max" : 98.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 115.0,
+          "max" : 135.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 145.0,
+          "max" : 175.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 185.0,
+          "max" : 220.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 72.5,
+          "max" : 78.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 65.0,
+          "max" : 115.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 125.0,
+          "max" : 160.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 165.0,
+          "max" : 220.0,
+          "n" : 5
+        }
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:50:05.460427Z",
+  "ticker" : "NBIS",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 91.43,
+  "consensus" : {
+    "7d" : 87.83
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "7d" : 88.5
+    },
+    "Agent_Fundamentals" : {
+      "7d" : 87.5
+    },
+    "Agent_Quant" : {
+      "7d" : 87.5
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 87.5,
+          "max" : 94.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 4,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 87.5,
+          "max" : 95.5,
+          "n" : 4
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 86.5,
+          "max" : 87.5,
+          "n" : 5
+        }
+      }
+    }
+  },
+  "sessionForecast" : {
+    "date" : "2026-12-28",
+    "slots" : [ {
+      "key" : "close",
+      "label" : "Close",
+      "clock" : "16:00 ET"
+    } ],
+    "consensus" : {
+      "close" : 87.5
+    },
+    "agents" : {
+      "Agent_Macro" : {
+        "close" : 88.5
+      },
+      "Agent_Fundamentals" : {
+        "close" : 87.5
+      },
+      "Agent_Quant" : {
+        "close" : 87.5
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:50:29.457191Z",
+  "ticker" : "NVDA",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 140.01,
+  "consensus" : {
+    "7d" : 139.83
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "7d" : 142.5
+    },
+    "Agent_Fundamentals" : {
+      "7d" : 142.5
+    },
+    "Agent_Quant" : {
+      "7d" : 134.5
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 136.5,
+          "max" : 143.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 142.5,
+          "max" : 145.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 133.5,
+          "max" : 136.5,
+          "n" : 5
+        }
+      }
+    }
+  },
+  "sessionForecast" : {
+    "date" : "2026-12-28",
+    "slots" : [ {
+      "key" : "close",
+      "label" : "Close",
+      "clock" : "16:00 ET"
+    } ],
+    "consensus" : {
+      "close" : 141.2
+    },
+    "agents" : {
+      "Agent_Macro" : {
+        "close" : 141.25
+      },
+      "Agent_Fundamentals" : {
+        "close" : 141.2
+      },
+      "Agent_Quant" : {
+        "close" : 134.5
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:50:44.379950Z",
+  "ticker" : "NVDA",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 139.98,
+  "consensus" : {
+    "30d" : 135.0,
+    "6mo" : 171.67,
+    "1yr" : 213.33,
+    "1.5yr" : 260.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "30d" : 125.0,
+      "6mo" : 165.0,
+      "1yr" : 210.0,
+      "1.5yr" : 260.0
+    },
+    "Agent_Fundamentals" : {
+      "30d" : 155.0,
+      "6mo" : 185.0,
+      "1yr" : 220.0,
+      "1.5yr" : 265.0
+    },
+    "Agent_Quant" : {
+      "30d" : 125.0,
+      "6mo" : 165.0,
+      "1yr" : 210.0,
+      "1.5yr" : 255.0
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 125.0,
+          "max" : 142.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 165.0,
+          "max" : 185.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 210.0,
+          "max" : 230.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 250.0,
+          "max" : 275.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 125.0,
+          "max" : 155.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 165.0,
+          "max" : 185.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 210.0,
+          "max" : 230.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 260.0,
+          "max" : 280.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 125.0,
+          "max" : 125.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 165.0,
+          "max" : 185.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 195.0,
+          "max" : 240.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 230.0,
+          "max" : 310.0,
+          "n" : 5
+        }
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:51:02.861806Z",
+  "ticker" : "GOOG",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 285.52,
+  "consensus" : {
+    "30d" : 293.0,
+    "6mo" : 295.0,
+    "1yr" : 345.0,
+    "1.5yr" : 385.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "30d" : 298.5,
+      "6mo" : 315.0,
+      "1yr" : 350.0,
+      "1.5yr" : 390.0
+    },
+    "Agent_Fundamentals" : {
+      "30d" : 298.5,
+      "6mo" : 315.0,
+      "1yr" : 350.0,
+      "1.5yr" : 390.0
+    },
+    "Agent_Quant" : {
+      "30d" : 282.0,
+      "6mo" : 255.0,
+      "1yr" : 335.0,
+      "1.5yr" : 375.0
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 286.0,
+          "max" : 298.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 315.0,
+          "max" : 325.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 350.0,
+          "max" : 355.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 385.0,
+          "max" : 395.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 272.5,
+          "max" : 298.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 265.0,
+          "max" : 345.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 315.0,
+          "max" : 385.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 350.0,
+          "max" : 420.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 265.0,
+          "max" : 298.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 255.0,
+          "max" : 315.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 315.0,
+          "max" : 350.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 360.0,
+          "max" : 395.0,
+          "n" : 5
+        }
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:51:18.497982Z",
+  "ticker" : "GOOG",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 285.52,
+  "consensus" : {
+    "7d" : 290.67
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "7d" : 291.5
+    },
+    "Agent_Fundamentals" : {
+      "7d" : 292.0
+    },
+    "Agent_Quant" : {
+      "7d" : 288.5
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 288.4,
+          "max" : 292.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 291.5,
+          "max" : 292.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 282.5,
+          "max" : 289.4,
+          "n" : 5
+        }
+      }
+    }
+  },
+  "sessionForecast" : {
+    "date" : "2026-12-28",
+    "slots" : [ {
+      "key" : "close",
+      "label" : "Close",
+      "clock" : "16:00 ET"
+    } ],
+    "consensus" : {
+      "close" : 285.53
+    },
+    "agents" : {
+      "Agent_Macro" : {
+        "close" : 285.53
+      },
+      "Agent_Fundamentals" : {
+        "close" : 286.5
+      },
+      "Agent_Quant" : {
+        "close" : 285.52
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:51:39.949977Z",
+  "ticker" : "MU",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 739.14,
+  "consensus" : {
+    "7d" : 747.83
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "7d" : 762.5
+    },
+    "Agent_Fundamentals" : {
+      "7d" : 762.5
+    },
+    "Agent_Quant" : {
+      "7d" : 718.5
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 755.0,
+          "max" : 765.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 718.5,
+          "max" : 762.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 715.0,
+          "max" : 725.5,
+          "n" : 5
+        }
+      }
+    }
+  },
+  "sessionForecast" : {
+    "date" : "2026-12-28",
+    "slots" : [ {
+      "key" : "close",
+      "label" : "Close",
+      "clock" : "16:00 ET"
+    } ],
+    "consensus" : {
+      "close" : 741.25
+    },
+    "agents" : {
+      "Agent_Macro" : {
+        "close" : 741.25
+      },
+      "Agent_Fundamentals" : {
+        "close" : 741.25
+      },
+      "Agent_Quant" : {
+        "close" : 732.1
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:51:53.612890Z",
+  "ticker" : "MU",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 738.84,
+  "consensus" : {
+    "30d" : 705.0,
+    "6mo" : 728.33,
+    "1yr" : 910.0,
+    "1.5yr" : 1083.33
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "30d" : 715.0,
+      "6mo" : 845.0,
+      "1yr" : 980.0,
+      "1.5yr" : 1150.0
+    },
+    "Agent_Fundamentals" : {
+      "30d" : 710.0,
+      "6mo" : 690.0,
+      "1yr" : 850.0,
+      "1.5yr" : 1050.0
+    },
+    "Agent_Quant" : {
+      "30d" : 690.0,
+      "6mo" : 650.0,
+      "1yr" : 900.0,
+      "1.5yr" : 1050.0
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 690.0,
+          "max" : 785.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 840.0,
+          "max" : 920.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 960.0,
+          "max" : 1050.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 1120.0,
+          "max" : 1200.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 695.0,
+          "max" : 785.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 670.0,
+          "max" : 890.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 850.0,
+          "max" : 1050.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 940.0,
+          "max" : 1200.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 680.0,
+          "max" : 780.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 610.0,
+          "max" : 850.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 850.0,
+          "max" : 1020.0,
+          "n" : 4
+        },
+        "1.5yr" : {
+          "min" : 980.0,
+          "max" : 1150.0,
+          "n" : 5
+        }
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:52:17.692799Z",
+  "ticker" : "MSFT",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 464.91,
+  "consensus" : {
+    "30d" : 455.0,
+    "6mo" : 483.33,
+    "1yr" : 538.33,
+    "1.5yr" : 585.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "30d" : 445.0,
+      "6mo" : 505.0,
+      "1yr" : 550.0,
+      "1.5yr" : 595.0
+    },
+    "Agent_Fundamentals" : {
+      "30d" : 475.0,
+      "6mo" : 510.0,
+      "1yr" : 555.0,
+      "1.5yr" : 600.0
+    },
+    "Agent_Quant" : {
+      "30d" : 445.0,
+      "6mo" : 435.0,
+      "1yr" : 510.0,
+      "1.5yr" : 560.0
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 445.0,
+          "max" : 455.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 430.0,
+          "max" : 515.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 495.0,
+          "max" : 575.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 540.0,
+          "max" : 630.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 445.0,
+          "max" : 485.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 430.0,
+          "max" : 520.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 520.0,
+          "max" : 575.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 575.0,
+          "max" : 630.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 435.0,
+          "max" : 460.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 415.0,
+          "max" : 510.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 510.0,
+          "max" : 560.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 550.0,
+          "max" : 610.0,
+          "n" : 5
+        }
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:52:31.572239Z",
+  "ticker" : "MSFT",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 464.83,
+  "consensus" : {
+    "30d" : 454.5,
+    "6mo" : 483.33,
+    "1yr" : 543.33,
+    "1.5yr" : 595.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "30d" : 478.5,
+      "6mo" : 515.0,
+      "1yr" : 560.0,
+      "1.5yr" : 610.0
+    },
+    "Agent_Fundamentals" : {
+      "30d" : 450.0,
+      "6mo" : 505.0,
+      "1yr" : 560.0,
+      "1.5yr" : 610.0
+    },
+    "Agent_Quant" : {
+      "30d" : 435.0,
+      "6mo" : 430.0,
+      "1yr" : 510.0,
+      "1.5yr" : 565.0
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 448.5,
+          "max" : 482.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 435.0,
+          "max" : 515.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 520.0,
+          "max" : 565.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 585.0,
+          "max" : 630.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 445.0,
+          "max" : 482.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 485.0,
+          "max" : 525.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 530.0,
+          "max" : 580.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 585.0,
+          "max" : 635.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 435.0,
+          "max" : 472.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 420.0,
+          "max" : 515.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 490.0,
+          "max" : 560.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 540.0,
+          "max" : 610.0,
+          "n" : 5
+        }
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:53:17.572065Z",
+  "ticker" : "MSFT",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 464.86,
+  "consensus" : {
+    "7d" : 472.5
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "7d" : 472.5
+    },
+    "Agent_Fundamentals" : {
+      "7d" : 472.5
+    },
+    "Agent_Quant" : {
+      "7d" : 472.5
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 472.5,
+          "max" : 472.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 472.5,
+          "max" : 472.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 472.0,
+          "max" : 472.5,
+          "n" : 5
+        }
+      }
+    }
+  },
+  "sessionForecast" : {
+    "date" : "2026-12-28",
+    "slots" : [ {
+      "key" : "close",
+      "label" : "Close",
+      "clock" : "16:00 ET"
+    } ],
+    "consensus" : {
+      "close" : 468.2
+    },
+    "agents" : {
+      "Agent_Macro" : {
+        "close" : 472.5
+      },
+      "Agent_Fundamentals" : {
+        "close" : 468.2
+      },
+      "Agent_Quant" : {
+        "close" : 464.88
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:55:56.594472Z",
+  "ticker" : "AVGO",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 398.01,
+  "consensus" : { },
+  "agentTargets" : {
+    "Agent_Macro" : { },
+    "Agent_Fundamentals" : { },
+    "Agent_Quant" : { }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:56:14.221407Z",
+  "ticker" : "AVGO",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 398.01,
+  "consensus" : { },
+  "agentTargets" : {
+    "Agent_Macro" : { },
+    "Agent_Fundamentals" : { },
+    "Agent_Quant" : { }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:58:12.455101Z",
+  "ticker" : "AVGO",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 397.86,
+  "consensus" : {
+    "7d" : 408.83
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "7d" : 408.5
+    },
+    "Agent_Fundamentals" : {
+      "7d" : 412.5
+    },
+    "Agent_Quant" : {
+      "7d" : 405.5
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 405.0,
+          "max" : 415.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 408.5,
+          "max" : 412.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 382.5,
+          "max" : 408.5,
+          "n" : 5
+        }
+      }
+    }
+  },
+  "sessionForecast" : {
+    "date" : "2026-12-28",
+    "slots" : [ {
+      "key" : "close",
+      "label" : "Close",
+      "clock" : "16:00 ET"
+    } ],
+    "consensus" : {
+      "close" : 402.2
+    },
+    "agents" : {
+      "Agent_Macro" : {
+        "close" : 402.2
+      },
+      "Agent_Fundamentals" : {
+        "close" : 410.2
+      },
+      "Agent_Quant" : {
+        "close" : 398.2
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T17:59:40.269432Z",
+  "ticker" : "AVGO",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 397.91,
+  "consensus" : {
+    "30d" : 415.0,
+    "6mo" : 446.67,
+    "1yr" : 485.0,
+    "1.5yr" : 528.33
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "30d" : 415.0,
+      "6mo" : 445.0,
+      "1yr" : 485.0,
+      "1.5yr" : 530.0
+    },
+    "Agent_Fundamentals" : {
+      "30d" : 415.0,
+      "6mo" : 450.0,
+      "1yr" : 490.0,
+      "1.5yr" : 535.0
+    },
+    "Agent_Quant" : {
+      "30d" : 415.0,
+      "6mo" : 445.0,
+      "1yr" : 480.0,
+      "1.5yr" : 520.0
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 415.0,
+          "max" : 435.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 445.0,
+          "max" : 480.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 485.0,
+          "max" : 540.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 530.0,
+          "max" : 610.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 415.0,
+          "max" : 415.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 445.0,
+          "max" : 460.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 485.0,
+          "max" : 520.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 530.0,
+          "max" : 590.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 372.5,
+          "max" : 415.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 440.0,
+          "max" : 450.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 350.0,
+          "max" : 520.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 485.0,
+          "max" : 590.0,
+          "n" : 5
+        }
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T18:00:19.475314Z",
+  "ticker" : "HOOD",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 73.78,
+  "consensus" : {
+    "30d" : 68.83,
+    "6mo" : 61.67,
+    "1yr" : 85.0,
+    "1.5yr" : 98.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "30d" : 76.5,
+      "6mo" : 65.0,
+      "1yr" : 85.0,
+      "1.5yr" : 98.0
+    },
+    "Agent_Fundamentals" : {
+      "30d" : 65.0,
+      "6mo" : 60.0,
+      "1yr" : 85.0,
+      "1.5yr" : 98.0
+    },
+    "Agent_Quant" : {
+      "30d" : 65.0,
+      "6mo" : 60.0,
+      "1yr" : 85.0,
+      "1.5yr" : 98.0
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 68.5,
+          "max" : 76.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 62.0,
+          "max" : 84.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 58.0,
+          "max" : 98.5,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 85.0,
+          "max" : 115.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 65.0,
+          "max" : 68.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 60.0,
+          "max" : 64.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 82.0,
+          "max" : 88.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 94.0,
+          "max" : 105.0,
+          "n" : 4
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 65.0,
+          "max" : 66.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 60.0,
+          "max" : 62.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 85.0,
+          "max" : 92.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 98.0,
+          "max" : 115.0,
+          "n" : 5
+        }
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T18:00:34.755015Z",
+  "ticker" : "HOOD",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 73.85,
+  "consensus" : {
+    "7d" : 75.3
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "7d" : 75.2
+    },
+    "Agent_Fundamentals" : {
+      "7d" : 75.2
+    },
+    "Agent_Quant" : {
+      "7d" : 75.5
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 74.5,
+          "max" : 75.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 71.5,
+          "max" : 75.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 71.5,
+          "max" : 76.5,
+          "n" : 5
+        }
+      }
+    }
+  },
+  "sessionForecast" : {
+    "date" : "2026-12-28",
+    "slots" : [ {
+      "key" : "close",
+      "label" : "Close",
+      "clock" : "16:00 ET"
+    } ],
+    "consensus" : {
+      "close" : 74.25
+    },
+    "agents" : {
+      "Agent_Macro" : {
+        "close" : 74.5
+      },
+      "Agent_Fundamentals" : {
+        "close" : 74.2
+      },
+      "Agent_Quant" : {
+        "close" : 74.25
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T18:00:56.288010Z",
+  "ticker" : "ANT",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 154.26,
+  "consensus" : {
+    "7d" : 153.33
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "7d" : 156.5
+    },
+    "Agent_Fundamentals" : {
+      "7d" : 157.0
+    },
+    "Agent_Quant" : {
+      "7d" : 146.5
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 156.5,
+          "max" : 158.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 146.5,
+          "max" : 158.5,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 142.5,
+          "max" : 151.5,
+          "n" : 5
+        }
+      }
+    }
+  },
+  "sessionForecast" : {
+    "date" : "2026-12-28",
+    "slots" : [ {
+      "key" : "close",
+      "label" : "Close",
+      "clock" : "16:00 ET"
+    } ],
+    "consensus" : {
+      "close" : 154.5
+    },
+    "agents" : {
+      "Agent_Macro" : {
+        "close" : 154.5
+      },
+      "Agent_Fundamentals" : {
+        "close" : 156.5
+      },
+      "Agent_Quant" : {
+        "close" : 146.5
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T18:01:10.414076Z",
+  "ticker" : "ANT",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 154.27,
+  "consensus" : {
+    "30d" : 128.67,
+    "6mo" : 155.0,
+    "1yr" : 189.92,
+    "1.5yr" : 225.83
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "30d" : 125.0,
+      "6mo" : 175.0,
+      "1yr" : 202.5,
+      "1.5yr" : 242.5
+    },
+    "Agent_Fundamentals" : {
+      "30d" : 132.5,
+      "6mo" : 172.0,
+      "1yr" : 195.0,
+      "1.5yr" : 225.0
+    },
+    "Agent_Quant" : {
+      "30d" : 128.5,
+      "6mo" : 118.0,
+      "1yr" : 172.25,
+      "1.5yr" : 210.0
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 125.0,
+          "max" : 132.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 138.5,
+          "max" : 185.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 172.0,
+          "max" : 220.0,
+          "n" : 4
+        },
+        "1.5yr" : {
+          "min" : 210.0,
+          "max" : 265.0,
+          "n" : 4
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 128.5,
+          "max" : 135.0,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 115.0,
+          "max" : 178.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 172.0,
+          "max" : 210.0,
+          "n" : 3
+        },
+        "1.5yr" : {
+          "min" : 210.0,
+          "max" : 255.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 118.5,
+          "max" : 132.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 110.0,
+          "max" : 168.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 168.0,
+          "max" : 175.0,
+          "n" : 4
+        },
+        "1.5yr" : {
+          "min" : 210.0,
+          "max" : 230.0,
+          "n" : 5
+        }
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T18:01:30.035633Z",
+  "ticker" : "SPCX",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 154.43,
+  "consensus" : {
+    "30d" : 155.67,
+    "6mo" : 148.67,
+    "1yr" : 132.17,
+    "1.5yr" : 188.33
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "30d" : 162.5,
+      "6mo" : 138.0,
+      "1yr" : 138.5,
+      "1.5yr" : 195.0
+    },
+    "Agent_Fundamentals" : {
+      "30d" : 162.0,
+      "6mo" : 178.0,
+      "1yr" : 138.0,
+      "1.5yr" : 195.0
+    },
+    "Agent_Quant" : {
+      "30d" : 142.5,
+      "6mo" : 130.0,
+      "1yr" : 120.0,
+      "1.5yr" : 175.0
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 158.5,
+          "max" : 162.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 132.0,
+          "max" : 178.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 125.0,
+          "max" : 178.5,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 122.0,
+          "max" : 210.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 158.5,
+          "max" : 162.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 138.0,
+          "max" : 185.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 125.0,
+          "max" : 210.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 185.0,
+          "max" : 245.0,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "30d" : {
+          "min" : 138.0,
+          "max" : 162.5,
+          "n" : 5
+        },
+        "6mo" : {
+          "min" : 125.0,
+          "max" : 138.0,
+          "n" : 5
+        },
+        "1yr" : {
+          "min" : 110.0,
+          "max" : 178.0,
+          "n" : 5
+        },
+        "1.5yr" : {
+          "min" : 95.0,
+          "max" : 210.0,
+          "n" : 5
+        }
+      }
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T18:01:41.611088Z",
+  "ticker" : "SPCX",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 154.42,
+  "consensus" : {
+    "7d" : 153.17
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "7d" : 156.50
+    },
+    "Agent_Fundamentals" : {
+      "7d" : 156.50
+    },
+    "Agent_Quant" : {
+      "7d" : 146.50
+    }
+  },
+  "agentSpread" : {
+    "Agent_Macro" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 156.50,
+          "max" : 158.50,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Fundamentals" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 154.20,
+          "max" : 156.80,
+          "n" : 5
+        }
+      }
+    },
+    "Agent_Quant" : {
+      "samples" : 5,
+      "byHorizon" : {
+        "7d" : {
+          "min" : 142.50,
+          "max" : 157.80,
+          "n" : 5
+        }
+      }
+    }
+  },
+  "sessionForecast" : {
+    "date" : "2026-12-28",
+    "slots" : [ {
+      "key" : "close",
+      "label" : "Close",
+      "clock" : "16:00 ET"
+    } ],
+    "consensus" : {
+      "close" : 156.50
+    },
+    "agents" : {
+      "Agent_Macro" : {
+        "close" : 156.50
+      },
+      "Agent_Fundamentals" : {
+        "close" : 156.50
+      },
+      "Agent_Quant" : {
+        "close" : 146.50
+      }
+    }
+  }
+} ]

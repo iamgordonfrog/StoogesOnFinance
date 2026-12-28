@@ -13,24 +13,60 @@ spring:
 
 stooges:
   strict-universe-only: true
+  # 2x ETFs for the watchlist and Decide, as ETF:UNDERLYING:L (long) or S (short).
+  # Listed here in the same order as the universe below (Long, then Short). The app also sorts them by
+  # universe rank itself, so a new ETF added anywhere in this list lands in the right place.
+  etfs: >-
+    GGLL:GOOG:L,
+    NVDU:NVDA:L, NVD:NVDA:S,
+    MUU:MU:L, MUZ:MU:S,
+    NBIG:NBIS:L, NBIZ:NBIS:S,
+    HOOG:HOOD:L, HOOZ:HOOD:S,
+    BITU:BTC-USD:L, SBIT:BTC-USD:S,
+    ETHU:ETH-USD:L, ETHD:ETH-USD:S
   universe:
-    - MU
+    - GOOG
     - NVDA
+    - MSFT
     - AVGO
+    - AMZN
+    - META
+    - MU
+    - VGT
+    - AIPO
     - AMD
+    - ANET
     - MRVL
     - NBIS
-    - GOOG
-    - GRAB
+    - AAPL
+    - NFLX
+    - VRT
+    - ARM
+    - HOOD
+    - PLTR
     - ROK
-    - MSFT
+    - BTC-USD
     - ETH-USD
-    - OKLO
+    - SOFI
+    - GRAB
+    - MSTR
+    - INTC
+    - SNDK
+    - AMKR
+    - CRWV
     - BE
+    - OKLO
+    - IREN
+    - BMNR
+    - SPCX
+    - ANT
   agent-urls:
     - http://localhost:8081
     - http://localhost:8082
     - http://localhost:8083
   budget:
     starting-budget: 5.00
+    # Gemini 3.5 Flash Lite list prices, USD per 1M tokens (thinking tokens bill as output)
+    input-rate-per-1m: 0.30
+    output-rate-per-1m: 2.50
     estimated-cost-per-run: 0.002
