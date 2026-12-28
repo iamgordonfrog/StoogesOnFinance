@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>StoogesOnFinance — Portfolio &amp; Plan</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #0c0f0e;
+      --border: #1e2e26;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --baylor-green: #154734;
+      --baylor-green-bright: #1e6349;
+      --baylor-gold: #ffb81c;
+      --baylor-gold-hover: #ffcc4d;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #ffb81c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    h1 { margin: 0 0 4px 0; font-size: 20px; color: var(--baylor-gold); }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .card h3 { margin: 0 0 8px; font-size: 14px; color: var(--baylor-gold); display: flex; justify-content: space-between; align-items: center; }
+    .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .value { font-size: 20px; font-weight: 600; margin-top: 6px; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--baylor-gold); margin: 22px 0 10px 0; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
+    th { color: var(--baylor-gold); font-weight: 600; font-size: 12px; background: #07120d; }
+    tr:last-child td { border-bottom: none; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .warn { color: var(--amber); }
+    .nav { margin-bottom: 16px; font-size: 13px; }
+    .nav a { color: var(--baylor-gold); text-decoration: none; margin-right: 16px; font-weight: 600; }
+    .btn-amber {
+      background: var(--baylor-gold);
+      color: var(--baylor-green);
+      border: 2px solid var(--baylor-green);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-amber:hover { background: var(--baylor-gold-hover); }
+    .btn-sm {
+      background: var(--baylor-green);
+      color: #ffffff;
+      border: 1px solid var(--baylor-green-bright);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm:hover { background: var(--baylor-green-bright); }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .badge.BE_COOL { background: rgba(21,71,52,.65); color: #86efac; border: 1px solid #22c55e; }
+    .badge.STICK_WITH_LIMIT { background: rgba(21,71,52,.65); color: var(--baylor-gold); border: 1px solid var(--baylor-gold); }
+    .badge.TRIM { background: rgba(255,184,28,.2); color: var(--baylor-gold); border: 1px solid var(--baylor-gold); }
+    .badge.HARD_STOP { background: rgba(239,68,68,.25); color: var(--red); border: 1px solid var(--red); }
+    /* Full Gold Border around Gut-Check Consensus panel */
+    .panel {
+      margin: 16px 0;
+      background: #07120d;
+      border: 2px solid var(--baylor-gold);
+      border-radius: 10px;
+      padding: 16px;
+      display: none;
+    }
+    .impulse-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .impulse-bar input {
+      background: #000000;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      flex: 1;
+      min-width: 240px;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="/">&larr; StoogesOnFinance Board</a>
+    <strong style="color:var(--text);">Portfolio &amp; Plan</strong>
+  </div>
+  <h1>StoogesOnFinance — Portfolio &amp; Action Plan</h1>
+  <div class="sub" id="asOf">Loading...</div>
+
+  <div class="grid" id="summaryGrid"></div>
+
+  <div class="impulse-bar">
+    <span class="label" style="margin:0; color:var(--baylor-gold);">Quick Gut-Check Note:</span>
+    <input id="impulseInput" type="text" placeholder="e.g. Tempted to cancel my resting limit order and sell early..." />
+  </div>
+
+  <div id="gutCheckPanel" class="panel"></div>
+
+  <h2>Current Holdings</h2>
+  <table>
+    <thead>
+      <tr><th>Account</th><th>Ticker</th><th>Shares</th><th>Avg Cost</th><th>Last</th><th>Value</th><th>P&amp;L %</th><th>Notes</th><th>Action</th></tr>
+    </thead>
+    <tbody id="holdingsBody"></tbody>
+  </table>
+
+  <h2>Resting Orders &amp; Next Move</h2>
+  <table>
+    <thead>
+      <tr><th>Account</th><th>Ticker</th><th>Action</th><th>Qty</th><th>Trigger</th><th>Current</th><th>$ Away</th><th>% Away</th><th>Notes</th><th>Action</th></tr>
+    </thead>
+    <tbody id="ordersBody"></tbody>
+  </table>
+
+  <h2>Pending Transfers</h2>
+  <table>
+    <thead>
+      <tr><th>Confirmation</th><th>Description</th><th>Amount</th><th>Pricing</th><th>Settles</th></tr>
+    </thead>
+    <tbody id="transfersBody"></tbody>
+  </table>
+
+  <script>
+    const fmtUsd = v => v == null ? "—" : "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtPct = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%";
+    let lastSummary = "";
+
+    const UNDERLYING_MAP = {
+      MUU: { underlying: "MU", direction: "2x Long" },
+      NVDU: { underlying: "NVDA", direction: "2x Long" },
+      NVD: { underlying: "NVDA", direction: "2x Short" },
+      NBIG: { underlying: "NBIS", direction: "2x Long" },
+      GGLL: { underlying: "GOOG", direction: "2x Long" },
+      HOOG: { underlying: "HOOD", direction: "2x Long" },
+      ETHD: { underlying: "ETH-USD", direction: "2x Short" },
+      ETHU: { underlying: "ETH-USD", direction: "2x Long" },
+      SBIT: { underlying: "BTC-USD", direction: "2x Short" },
+      BITU: { underlying: "BTC-USD", direction: "2x Long" }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function runPortfolioGutCheck(ticker, limitPrice, btn) {
+      const sym = String(ticker || "").trim().toUpperCase();
+      const map = UNDERLYING_MAP[sym] || { underlying: sym, direction: "1x Long" };
+      const impulse = document.getElementById("impulseInput").value.trim() || `Checking ${sym} against my portfolio plan.`;
+      const panel = document.getElementById("gutCheckPanel");
+      panel.style.display = "block";
+      panel.innerHTML = `Running Stooges Gut-Check on <strong>${escapeHtml(sym)}</strong> (${escapeHtml(map.direction)} ${escapeHtml(map.underlying)})...`;
+      if (btn) btn.disabled = true;
+
+      try {
+        const qs = new URLSearchParams({
+          etf: sym,
+          underlying: map.underlying,
+          direction: map.direction,
+          impulse,
+          limitPrice: limitPrice != null ? String(limitPrice) : ""
+        });
+        const res = await fetch(`/api/board/gut-check?${qs.toString()}`, { method: "POST" });
+        const d = await res.json();
+
+        const cards = (d.checks || []).map(c => `
+          <div class="card">
+            <h3>${escapeHtml(c.agentName)} <span class="badge ${escapeHtml(c.verdict)}">${escapeHtml(c.verdict)}</span></h3>
+            <p style="font-size:13px; margin:6px 0;">${escapeHtml(c.message || "")}</p>
+            ${c.decayNote ? `<div class="note">${escapeHtml(c.decayNote)}</div>` : ""}
+          </div>
+        `).join("");
+
+        lastSummary = [
+          `[StoogesOnFinance Portfolio Gut-Check] ${d.etf} (${d.direction} ${d.underlying})`,
+          `Live: ${d.etf} $${d.etfPrice} | ${d.underlying} $${d.undPrice} | Verdict: ${d.consensusVerdict}`,
+          `Limit: ${d.limitPrice ? "$" + d.limitPrice : "None"} | Checks last 60m: ${d.checksLastHour}`,
+          ...(d.checks || []).map(c => `  - ${c.agentName} [${c.verdict}]: ${c.message}`)
+        ].join("\n");
+
+        panel.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div>
+              <strong>${escapeHtml(d.etf)}</strong> $${d.etfPrice} (${escapeHtml(d.underlying)} $${d.undPrice})
+              <span class="badge ${escapeHtml(d.consensusVerdict)}" style="margin-left:8px;">${escapeHtml(d.consensusVerdict)}</span>
+              <span class="note" style="display:inline; margin-left:8px;">Checks last 60m: ${d.checksLastHour}</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-sm" onclick="copySummary(this)">Copy Hourly Summary</button>
+              <button class="btn-sm" style="background:#1c1f1e; border-color:#333;" onclick="document.getElementById('gutCheckPanel').style.display='none'">Close</button>
+            </div>
+          </div>
+          <div class="grid" style="margin-bottom:0;">${cards}</div>
+        `;
+      } catch (e) {
+        panel.innerHTML = `<span class="neg">Gut-Check failed: ${escapeHtml(e.message)}</span>`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function copySummary(btn) {
+      if (!lastSummary) return;
+      try {
+        await navigator.clipboard.writeText(lastSummary);
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = orig, 1500);
+      } catch (e) {
+        alert(lastSummary);
+      }
+    }
+
+    fetch("/api/portfolio")
+      .then(r => r.json())
+      .then(data => {
+        const g = data.guardrails;
+        const projCash = g.brokerageLinkSettledCashUsd + g.brokerageLinkPendingActivityUsd + g.brokerageLinkPendingSettlementUsd;
+        document.getElementById("asOf").textContent = `Snapshot as of ${data.asOf} — ${g.notes}`;
+
+        document.getElementById("summaryGrid").innerHTML = `
+          <div class="card"><div class="label">BrokerageLink Settled Cash</div><div class="value">${fmtUsd(g.brokerageLinkSettledCashUsd)}</div><div class="note">+ ${fmtUsd(g.brokerageLinkPendingActivityUsd)} pending activity</div></div>
+          <div class="card"><div class="label">Projected Tue Cash</div><div class="value pos">${fmtUsd(projCash)}</div><div class="note">Includes $50,000 Dec 28 exchange</div></div>
+          <div class="card"><div class="label">Core 401(k) Post-Transfer</div><div class="value">${fmtUsd(g.core401kPostSettlementUsd)}</div><div class="note">TARGET RET 2040</div></div>
+          <div class="card"><div class="label">2x Starter Slots</div><div class="value warn">${g.activeSlots} / ${g.maxOpenSlots} Open</div><div class="note">${fmtUsd(g.slotSizeUsd)}/slot | ${g.stopLossPct}% stop (${fmtUsd(g.maxRiskPerSlotUsd)} risk)</div></div>
+        `;
+
+        document.getElementById("holdingsBody").innerHTML = data.holdings.map(h => `
+          <tr>
+            <td>${escapeHtml(h.account)}</td><td><strong>${escapeHtml(h.ticker)}</strong></td>
+            <td>${h.shares ?? "—"}</td><td>${fmtUsd(h.avgCost)}</td><td>${fmtUsd(h.lastPrice)}</td>
+            <td>${fmtUsd(h.marketValue)}</td>
+            <td class="${h.unrealizedPct == null ? "" : (h.unrealizedPct >= 0 ? "pos" : "neg")}">${fmtPct(h.unrealizedPct)}</td>
+            <td style="color:var(--muted)">${escapeHtml(h.note)}</td>
+            <td><button class="btn-amber" onclick="runPortfolioGutCheck('${escapeHtml(h.ticker)}', null, this)">Gut-Check</button></td>
+          </tr>
+        `).join("");
+
+        document.getElementById("ordersBody").innerHTML = data.restingOrders.map(o => {
+          const diff = o.triggerPrice - o.currentPrice;
+          const pct = (diff / o.currentPrice) * 100;
+          return `
+            <tr>
+              <td>${escapeHtml(o.account)}</td><td><strong>${escapeHtml(o.ticker)}</strong></td><td>${escapeHtml(o.action)}</td><td>${o.qty}</td>
+              <td>${fmtUsd(o.triggerPrice)}</td><td>${fmtUsd(o.currentPrice)}</td>
+              <td class="${diff >= 0 ? "pos" : "neg"}">${diff >= 0 ? "+" : ""}${fmtUsd(diff)}</td>
+              <td class="${pct >= 0 ? "pos" : "neg"}">${fmtPct(pct)}</td>
+              <td style="color:var(--muted)">${escapeHtml(o.note)}</td>
+              <td><button class="btn-amber" onclick="runPortfolioGutCheck('${escapeHtml(o.ticker)}', ${o.triggerPrice}, this)">Gut-Check</button></td>
+            </tr>
+          `;
+        }).join("");
+
+        document.getElementById("transfersBody").innerHTML = data.pendingTransfers.map(t => `
+          <tr>
+            <td><strong>#${escapeHtml(t.confirmation)}</strong></td><td>${escapeHtml(t.description)}</td><td>${fmtUsd(t.amount)}</td>
+            <td>${escapeHtml(t.pricesAt)}</td><td>${escapeHtml(t.settles)}</td>
+          </tr>
+        `).join("");
+      });
+  </script>
+</body>
+</html>

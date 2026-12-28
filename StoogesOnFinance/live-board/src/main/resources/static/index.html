@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StoogesOnFinance</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: #0c0f0e;
+      --border: #1e2e26;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --baylor-green: #154734;
+      --baylor-green-bright: #1e6349;
+      --baylor-gold: #ffb81c;
+      --baylor-gold-hover: #ffcc4d;
+      --accent: #ffb81c;
+      --green: #3fb950;
+      --yellow: #ffb81c;
+      --red: #f85149;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 20px; color: var(--baylor-gold); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    select, input, button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    /* Inverse of Long Term (active): Gold fill, Baylor Green text & border */
+    button#runBtn {
+      background: var(--baylor-gold);
+      border: 2px solid var(--baylor-green);
+      color: var(--baylor-green);
+      cursor: pointer;
+      font-weight: 800;
+    }
+    button#runBtn:hover {
+      background: var(--baylor-gold-hover);
+      border-color: var(--baylor-green-bright);
+    }
+    button {
+      background: var(--baylor-gold);
+      border-color: var(--baylor-gold);
+      color: #000000;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    button:hover { background: var(--baylor-gold-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      background: var(--baylor-green);
+      border-color: var(--baylor-green-bright);
+      color: #ffffff;
+    }
+    .btn-sm:hover { background: var(--baylor-green-bright); }
+    .btn-amber {
+      padding: 5px 10px;
+      font-size: 12px;
+      background: var(--baylor-gold);
+      border-color: var(--baylor-gold);
+      color: #000000;
+      font-weight: 700;
+    }
+    .btn-amber:hover { background: var(--baylor-gold-hover); }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 500;
+    }
+    .tab-btn:hover {
+      background: #14221c;
+      border-color: var(--baylor-green-bright);
+    }
+    .tab-btn.active {
+      background: var(--baylor-green);
+      border: 2px solid var(--baylor-gold);
+      color: var(--baylor-gold);
+      font-weight: 700;
+    }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge.live { background: rgba(21,71,52,.7); color: #86efac; border: 1px solid #22c55e; }
+    .badge.fallback { background: rgba(255,184,28,.2); color: var(--baylor-gold); border: 1px solid var(--baylor-gold); }
+    .badge.BE_COOL { background: rgba(21,71,52,.7); color: #86efac; border: 1px solid #22c55e; }
+    .badge.STICK_WITH_LIMIT { background: rgba(21,71,52,.7); color: var(--baylor-gold); border: 1px solid var(--baylor-gold); }
+    .badge.TRIM { background: rgba(255,184,28,.2); color: var(--baylor-gold); border: 1px solid var(--baylor-gold); }
+    .badge.HARD_STOP { background: rgba(248,81,73,.25); color: var(--red); border: 1px solid var(--red); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--baylor-gold);
+      margin: 20px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--baylor-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card p { margin: 6px 0; font-size: 13px; line-height: 1.45; }
+    .muted { color: var(--muted); font-size: 12px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--baylor-gold); font-weight: 600; background: #07120d; }
+    .sig-GREEN { color: var(--green); font-weight: 700; }
+    .sig-YELLOW { color: var(--baylor-gold); font-weight: 700; }
+    .sig-RED { color: var(--red); font-weight: 700; }
+    /* Full Gold Border around CONSENSUS row */
+    .consensus-row {
+      font-weight: 700;
+      background: #0d1f18;
+      color: var(--baylor-gold);
+    }
+    .consensus-row td {
+      border-top: 2px solid var(--baylor-gold);
+      border-bottom: 2px solid var(--baylor-gold);
+    }
+    .consensus-row td:first-child {
+      border-left: 2px solid var(--baylor-gold);
+    }
+    .consensus-row td:last-child {
+      border-right: 2px solid var(--baylor-gold);
+    }
+    /* Full Gold Border around Predict & Gut-Check consensus panels */
+    .predict-panel {
+      margin-top: 16px;
+      margin-bottom: 20px;
+      background: #07120d;
+      border: 2px solid var(--baylor-gold);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--baylor-gold);
+      margin-right: 6px;
+      animation: pulse 1.2s infinite;
+    }
+    .toolbar-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .predict-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: var(--panel);
+      border: 1px solid var(--baylor-gold);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .stat-box strong {
+      display: block;
+      font-size: 15px;
+      margin-top: 4px;
+      color: var(--baylor-gold);
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>StoogesOnFinance</h1>
+    <div class="controls">
+      <button class="tab-btn active" id="tabLong" onclick="setTab('LONG_TERM')">Long Term</button>
+      <button class="tab-btn" id="tabTactical" onclick="setTab('TACTICAL')">Tactical</button>
+      <button class="tab-btn" id="tabLev" onclick="loadLeveraged()">2x Watchlist</button>
+      <button class="tab-btn" id="tabHistory" onclick="loadHistory()">History</button>
+      <a href="/portfolio" target="_blank" class="tab-btn" style="text-decoration:none; border:1px solid var(--border); border-radius:6px; padding:8px 12px; font-size:14px;">Portfolio ↗</a>
+      <select id="tickerSelect"></select>
+      <button id="runBtn" onclick="runBoardStream()">Run Council (Live)</button>
+    </div>
+  </header>
+
+  <div class="status-bar" id="statusBar">
+    <span>Ready.</span>
+    <span class="muted" id="budgetText"></span>
+  </div>
+
+  <div id="councilView">
+    <div class="section-title">Round 1 — Initial Theses</div>
+    <div class="grid" id="round1Grid"></div>
+
+    <div class="section-title">Round 2 — Cross-Agent Debate</div>
+    <div class="grid" id="dialogueGrid"></div>
+
+    <div class="section-title">Final Forecasts &amp; Consensus</div>
+    <table id="forecastTable">
+      <thead id="forecastHead"></thead>
+      <tbody id="forecastBody"></tbody>
+    </table>
+  </div>
+
+  <div id="leveragedView" style="display:none;">
+    <div class="section-title">
+      <span>Leveraged ETF Watchlist (Rows 41–50) — 8-Hour Risk Desk</span>
+    </div>
+
+    <div class="toolbar-box">
+      <label class="muted">Tranche $:
+        <input id="trancheInput" type="number" value="10000" min="100" step="500" style="width:100px; padding:5px 8px;" />
+      </label>
+      <label class="muted">Active Sell Limit $:
+        <input id="limitInput" type="number" placeholder="optional" step="0.01" style="width:110px; padding:5px 8px;" />
+      </label>
+      <label class="muted" style="flex:1; min-width:220px;">What are you tempted to do?
+        <input id="impulseInput" type="text" placeholder="e.g. MUU dipping, thinking of canceling limit & dumping" style="width:100%; margin-top:2px; padding:5px 8px;" />
+      </label>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Row</th><th>ETF</th><th>Underlying</th><th>Dir</th>
+          <th>ETF $</th><th>Und $</th><th>Signal</th><th>Notes</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="levBody"></tbody>
+    </table>
+
+    <div id="gutCheckPanel" class="predict-panel" style="display:none;"></div>
+    <div id="etfPredictionPanel" class="predict-panel" style="display:none;"></div>
+
+    <div class="section-title">Battle Zones</div>
+    <div class="grid" id="battleGrid"></div>
+  </div>
+
+  <div id="historyView" style="display:none;">
+    <div class="section-title">
+      <span>Consensus &amp; Gut-Check History Log (history.json)</span>
+      <button class="btn-sm" onclick="loadHistory()">Refresh</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Ticker</th>
+          <th>Tab</th>
+          <th>Anchor $</th>
+          <th>Consensus / Verdict</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let currentTab = 'LONG_TERM';
+    let currentHorizons = [];
+    let currentForecasts = [];
+    let activeStream = null;
+    let lastHourlySummaryText = '';
+
+    function hideAllViews() {
+      document.getElementById('councilView').style.display = 'none';
+      document.getElementById('leveragedView').style.display = 'none';
+      document.getElementById('historyView').style.display = 'none';
+      document.getElementById('tabLong').classList.remove('active');
+      document.getElementById('tabTactical').classList.remove('active');
+      document.getElementById('tabLev').classList.remove('active');
+      document.getElementById('tabHistory').classList.remove('active');
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      hideAllViews();
+      document.getElementById('councilView').style.display = 'block';
+      document.getElementById('tabLong').classList.toggle('active', tab === 'LONG_TERM');
+      document.getElementById('tabTactical').classList.toggle('active', tab === 'TACTICAL');
+    }
+
+    async function loadUniverse() {
+      try {
+        const res = await fetch('/api/board/universe');
+        const data = await res.json();
+        const sel = document.getElementById('tickerSelect');
+        sel.innerHTML = (data.universe || ['MU','NVDA','AVGO','AMD','ETH-USD','BTC-USD'])
+          .map(t => `<option value="${t}">${t}</option>`).join('');
+        renderBudget(data.budget);
+      } catch (e) {
+        document.getElementById('statusBar').innerHTML = `<span class="sig-RED">Failed to load universe</span>`;
+      }
+    }
+
+    function renderBudget(b) {
+      if (!b) return;
+      const start = Number(b.startingBudget ?? 50).toFixed(2);
+      const spent = Number(b.spent ?? 0).toFixed(4);
+      const left = Number(b.remaining ?? (start - spent)).toFixed(4);
+      const tok = b.totalTokens ? ` (${b.totalTokens.toLocaleString()} tok)` : '';
+      const el = document.getElementById('budgetText');
+      if (el) {
+        el.textContent = `Runs: ${b.runsCompleted} | Start: $${start} | Used: $${spent}${tok} | Left: $${left}`;
+      }
+    }
+
+    function resetBoardContainers() {
+      document.getElementById('round1Grid').innerHTML = '';
+      document.getElementById('dialogueGrid').innerHTML = '';
+      document.getElementById('forecastHead').innerHTML = '';
+      document.getElementById('forecastBody').innerHTML = '';
+      currentForecasts = [];
+    }
+
+    function runBoardStream() {
+      setTab(currentTab);
+      if (activeStream) {
+        activeStream.close();
+        activeStream = null;
+      }
+
+      const ticker = document.getElementById('tickerSelect').value;
+      const runBtn = document.getElementById('runBtn');
+      runBtn.disabled = true;
+      resetBoardContainers();
+
+      document.getElementById('statusBar').innerHTML =
+        `<span><span class="live-dot"></span>Streaming ${ticker} (${currentTab})...</span><span class="muted" id="budgetText"></span>`;
+
+      const url = `/api/board/stream?ticker=${encodeURIComponent(ticker)}&tab=${encodeURIComponent(currentTab)}`;
+      const es = new EventSource(url);
+      activeStream = es;
+
+      es.addEventListener('init', (e) => {
+        const d = JSON.parse(e.data);
+        currentHorizons = d.horizons || [];
+        const bm = d.benchmarks || {};
+        document.getElementById('statusBar').innerHTML = `
+          <span><span class="live-dot"></span><strong>${d.ticker}</strong> $${d.anchorPrice}
+            <span class="badge ${d.quoteSource === 'LIVE' ? 'live' : 'fallback'}">${d.quoteSource}</span>
+          </span>
+          <span class="muted">VIX: ${bm.VIX ?? '-'} | SPX: ${bm.SPX ?? '-'} | QQQ: ${bm.QQQ ?? '-'}</span>
+          <span class="muted" id="budgetText"></span>
+        `;
+        renderForecastHeader();
+      });
+
+      es.addEventListener('round1', (e) => {
+        const r = JSON.parse(e.data);
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${escapeHtml(r.agentName)} <span class="badge live">R1</span></h3>
+          <p>${escapeHtml(r.round1Message || '')}</p>
+          <p class="muted"><strong>Wave 2 Query:</strong> ${escapeHtml(r.wave2SuggestedQuery || '-')}</p>
+          <p class="muted"><strong>Challenge:</strong> ${escapeHtml(r.questionToCouncil || '-')}</p>
+        `;
+        document.getElementById('round1Grid').appendChild(card);
+      });
+
+      es.addEventListener('dialogue', (e) => {
+        const m = JSON.parse(e.data);
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${escapeHtml(m.from)} → ${escapeHtml(m.to)}</h3>
+          <p class="muted"><em>"${escapeHtml(m.question || '')}"</em></p>
+          <p>${escapeHtml(m.answer || '')}</p>
+        `;
+        document.getElementById('dialogueGrid').appendChild(card);
+      });
+
+      es.addEventListener('forecast', (e) => {
+        const f = JSON.parse(e.data);
+        currentForecasts.push(f);
+        appendForecastRow(f);
+      });
+
+      es.addEventListener('done', (e) => {
+        const d = JSON.parse(e.data);
+        appendConsensusRow(d.consensus || {});
+        renderBudget(d.budget);
+        const dot = document.querySelector('.live-dot');
+        if (dot) dot.remove();
+        runBtn.disabled = false;
+        es.close();
+        activeStream = null;
+      });
+
+      es.addEventListener('error', () => {
+        runBtn.disabled = false;
+        es.close();
+        activeStream = null;
+      });
+    }
+
+    function renderForecastHeader() {
+      const cols = currentHorizons.map(h => `<th>${h}</th>`).join('');
+      document.getElementById('forecastHead').innerHTML =
+        `<tr><th>Agent</th>${cols}<th>Rationale / Verification</th></tr>`;
+    }
+
+    function lookupPrice(prices, h) {
+      if (!prices) return '-';
+      if (prices[h] != null) return `$${prices[h]}`;
+      if (h === '7d' && prices['1wk'] != null) return `$${prices['1wk']}`;
+      if (h === '30d' && prices['1mo'] != null) return `$${prices['1mo']}`;
+      return '-';
+    }
+
+    function appendForecastRow(f) {
+      const tr = document.createElement('tr');
+      const cols = currentHorizons.map(h => `<td>${lookupPrice(f.pricesByTimeframe, h)}</td>`).join('');
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(f.agentName)}</strong></td>
+        ${cols}
+        <td>
+          <div>${escapeHtml(f.rationale || '')}</div>
+          <div class="muted">${escapeHtml(f.wave2VerificationNote || '')}</div>
+        </td>
+      `;
+      document.getElementById('forecastBody').appendChild(tr);
+    }
+
+    function appendConsensusRow(consensus) {
+      const tr = document.createElement('tr');
+      tr.className = 'consensus-row';
+      const cols = currentHorizons.map(h => `<td>${consensus[h] != null ? '$' + consensus[h] : '-'}</td>`).join('');
+      tr.innerHTML = `<td>CONSENSUS</td>${cols}<td class="muted">Mean of active agents</td>`;
+      document.getElementById('forecastBody').appendChild(tr);
+    }
+
+    async function loadLeveraged() {
+      hideAllViews();
+      document.getElementById('leveragedView').style.display = 'block';
+      document.getElementById('tabLev').classList.add('active');
+
+      const res = await fetch('/api/board/leveraged');
+      const data = await res.json();
+      renderBudget(data.budget);
+
+      document.getElementById('levBody').innerHTML = (data.items || []).map(r => `
+        <tr>
+          <td>${r.row}</td>
+          <td><strong>${escapeHtml(r.etf)}</strong></td>
+          <td>${escapeHtml(r.underlying)}</td>
+          <td>${escapeHtml(r.direction)}</td>
+          <td>$${r.etfPrice}</td>
+          <td>$${r.underlyingPrice}</td>
+          <td class="sig-${r.signal}">${r.signal}</td>
+          <td>
+            <div>${escapeHtml(r.signalReason || '')}</div>
+            <div class="muted">${escapeHtml(r.spreadNote || '')}</div>
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn-amber" onclick="runGutCheck('${escapeHtml(r.etf)}','${escapeHtml(r.underlying)}','${escapeHtml(r.direction)}', this)">Gut-Check</button>
+            <button class="btn-sm" onclick="predictEtf('${escapeHtml(r.etf)}','${escapeHtml(r.underlying)}','${escapeHtml(r.direction)}', this)">Predict</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('battleGrid').innerHTML = (data.battles || []).map(b => `
+        <div class="card">
+          <h3>${escapeHtml(b.symbol)} <span class="sig-${b.signal}">${b.signal}</span></h3>
+          <p><strong>Price:</strong> $${b.price}</p>
+          <p class="muted"><strong>Support:</strong> ${escapeHtml(b.support)} | <strong>Resistance:</strong> ${escapeHtml(b.resistance)}</p>
+          <p class="muted">${escapeHtml(b.note || '')}</p>
+        </div>
+      `).join('');
+    }
+
+    async function runGutCheck(etf, underlying, direction, btn) {
+      const impulse = document.getElementById('impulseInput').value.trim();
+      const limitPrice = document.getElementById('limitInput').value.trim();
+      const panel = document.getElementById('gutCheckPanel');
+      panel.style.display = 'block';
+      panel.innerHTML = `<span class="live-dot"></span>Running 8-hour Stooges Gut-Check for <strong>${escapeHtml(etf)}</strong> (${escapeHtml(direction)} ${escapeHtml(underlying)})...`;
+      if (btn) btn.disabled = true;
+
+      try {
+        const qs = new URLSearchParams({ etf, underlying, direction, impulse, limitPrice });
+        const res = await fetch(`/api/board/gut-check?${qs.toString()}`, { method: 'POST' });
+        const d = await res.json();
+        renderBudget(d.budget);
+
+        const verdictLabel = {
+          BE_COOL: 'BE COOL / HOLD',
+          STICK_WITH_LIMIT: 'STICK WITH LIMIT',
+          TRIM: 'TRIM / DE-RISK',
+          HARD_STOP: 'HARD STOP / ACT'
+        }[d.consensusVerdict] || d.consensusVerdict;
+
+        const cards = (d.checks || []).map(c => `
+          <div class="card">
+            <h3>${escapeHtml(c.agentName)} <span class="badge ${escapeHtml(c.verdict)}">${escapeHtml(c.verdict)}</span></h3>
+            <p>${escapeHtml(c.message || '')}</p>
+            ${c.decayNote ? `<p class="muted"><strong>5d / Noise Note:</strong> ${escapeHtml(c.decayNote)}</p>` : ''}
+          </div>
+        `).join('');
+
+        const recent = (d.recentChecks || []).map(r => {
+          const t = r.timestamp ? new Date(r.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          return `  - ${t} | ${r.etf} $${r.anchorPrice} (${r.ticker.split('/')[1]} $${r.undPrice}) | ${r.verdict} | "${r.impulse}"`;
+        }).join('\n');
+
+        lastHourlySummaryText = [
+          `[StoogesOnFinance Hourly Rollup] ${d.etf} (${d.direction} ${d.underlying})`,
+          `Live: ${d.etf} $${d.etfPrice} | ${d.underlying} $${d.undPrice} | Signal: ${d.signal} (${d.signalReason})`,
+          `Active Sell Limit: ${d.limitPrice ? '$' + d.limitPrice : 'None'} | Council Verdict: ${verdictLabel}`,
+          `Checks in last 60m: ${d.checksLastHour}`,
+          `Latest Agent Notes:`,
+          ...(d.checks || []).map(c => `  - ${c.agentName} [${c.verdict}]: ${c.message}`),
+          `Last-Hour History:\n${recent}`
+        ].join('\n');
+
+        const freqWarn = d.checksLastHour >= 3
+          ? `<span class="badge TRIM">Checks last 60m: ${d.checksLastHour} — Hourly digest ready</span>`
+          : `<span class="badge live">Checks last 60m: ${d.checksLastHour}</span>`;
+
+        panel.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong>${escapeHtml(d.etf)}</strong> $${d.etfPrice} (${escapeHtml(d.underlying)} $${d.undPrice})
+              <span class="badge ${escapeHtml(d.consensusVerdict)}" style="margin-left:8px;">${verdictLabel}</span>
+              ${freqWarn}
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-sm" onclick="copyHourlySummary(this)">Copy Hourly Summary</button>
+              <button class="tab-btn" style="padding:4px 10px; font-size:12px;" onclick="document.getElementById('gutCheckPanel').style.display='none'">Close</button>
+            </div>
+          </div>
+          <div class="predict-stats">
+            <div class="stat-box">
+              <span class="muted">2x Reality Check</span>
+              <span class="sig-RED">-20% Stop: $${d.stop20Price}</span><br/>
+              <span class="muted">Triggered by ~${d.undStopPct}% ${escapeHtml(d.underlying)} move</span>
+            </div>
+            <div class="stat-box">
+              <span class="muted">Rule / Signal (${escapeHtml(d.signal)})</span>
+              <span>${escapeHtml(d.signalReason || '')}</span><br/>
+              <span class="muted">${escapeHtml(d.ruleNote || '')}</span>
+            </div>
+            <div class="stat-box">
+              <span class="muted">Your Impulse</span>
+              <span>"${escapeHtml(d.impulse)}"</span><br/>
+              <span class="muted">Limit: ${d.limitPrice ? '$' + escapeHtml(d.limitPrice) : 'None'}</span>
+            </div>
+          </div>
+          <div class="grid" style="margin-bottom:0;">${cards}</div>
+        `;
+      } catch (e) {
+        panel.innerHTML = `<span class="sig-RED">Gut-Check failed: ${escapeHtml(e.message)}</span>`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function copyHourlySummary(btn) {
+      if (!lastHourlySummaryText) return;
+      try {
+        await navigator.clipboard.writeText(lastHourlySummaryText);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      } catch (e) {
+        alert(lastHourlySummaryText);
+      }
+    }
+
+    async function predictEtf(etf, underlying, direction, btn) {
+      const tranche = Number(document.getElementById('trancheInput').value || 10000);
+      const panel = document.getElementById('etfPredictionPanel');
+      panel.style.display = 'block';
+      panel.innerHTML = `<span class="live-dot"></span>Running tactical Stooges council for <strong>${escapeHtml(etf)}</strong> (${escapeHtml(direction)} ${escapeHtml(underlying)})...`;
+      if (btn) btn.disabled = true;
+
+      try {
+        const qs = new URLSearchParams({
+          etf,
+          underlying,
+          direction,
+          trancheSize: String(tranche)
+        });
+        const res = await fetch(`/api/board/predict-etf?${qs.toString()}`, { method: 'POST' });
+        const d = await res.json();
+        renderBudget(d.budget);
+
+        const horizons = d.horizons || ['1d', '7d', '30d'];
+        const horizonCards = horizons.map(h => {
+          const undP = d.undConsensus?.[h];
+          const etfP = d.etfConsensus?.[h];
+          const pnl = d.pnlConsensus?.[h];
+          const pnlClass = pnl >= 0 ? 'sig-GREEN' : 'sig-RED';
+          const pnlStr = pnl != null ? (pnl >= 0 ? `+$${pnl}` : `-$${Math.abs(pnl).toFixed(2)}`) : '-';
+          return `
+            <div class="stat-box">
+              <span class="muted">${h} Forecast</span>
+              <strong>${etf}: $${etfP ?? '-'}</strong>
+              <span class="muted">${underlying}: $${undP ?? '-'}</span><br/>
+              <span class="${pnlClass}">Est P&amp;L: ${pnlStr}</span>
+            </div>
+          `;
+        }).join('');
+
+        const agentRows = (d.forecasts || []).map(f => {
+          const cols = horizons.map(h => `<td>${lookupPrice(f.pricesByTimeframe, h)}</td>`).join('');
+          return `
+            <tr>
+              <td><strong>${escapeHtml(f.agentName)}</strong></td>
+              ${cols}
+              <td>
+                <div>${escapeHtml(f.rationale || '')}</div>
+                <div class="muted">${escapeHtml(f.wave2VerificationNote || '')}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const hCols = horizons.map(h => `<th>${h}</th>`).join('');
+        panel.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong>${escapeHtml(d.etf)}</strong> $${d.etfPrice} (${escapeHtml(d.direction)} ${escapeHtml(d.underlying)} @ $${d.undPrice})
+              <span class="muted"> | Tranche: $${Number(d.trancheSize).toLocaleString()} (~${d.estShares} sh)</span>
+            </div>
+            <button class="tab-btn" style="padding:4px 10px; font-size:12px;" onclick="document.getElementById('etfPredictionPanel').style.display='none'">Close</button>
+          </div>
+          <div class="predict-stats">
+            ${horizonCards}
+            <div class="stat-box">
+              <span class="muted">Risk Levels (${escapeHtml(d.etf)})</span>
+              <span class="sig-RED">-20% Stop: $${d.stop20Price}</span><br/>
+              <span class="sig-GREEN">+35% Trim: $${d.trim35Price}</span><br/>
+              <span class="sig-GREEN">+50% Trim: $${d.trim50Price}</span>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Agent (${escapeHtml(d.underlying)})</th>${hCols}<th>Rationale / Verification</th></tr></thead>
+            <tbody>${agentRows}</tbody>
+          </table>
+        `;
+      } catch (e) {
+        panel.innerHTML = `<span class="sig-RED">Prediction failed: ${escapeHtml(e.message)}</span>`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function loadHistory() {
+      hideAllViews();
+      document.getElementById('historyView').style.display = 'block';
+      document.getElementById('tabHistory').classList.add('active');
+
+      const body = document.getElementById('historyBody');
+      body.innerHTML = `<tr><td colspan="6" class="muted">Loading history...</td></tr>`;
+
+      try {
+        const res = await fetch('/api/board/history');
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          body.innerHTML = `<tr><td colspan="6" class="muted">No logged runs yet. Run a council forecast or Gut-Check first.</td></tr>`;
+          return;
+        }
+        const sorted = [...rows].reverse();
+        body.innerHTML = sorted.map(r => {
+          const ts = r.timestamp ? new Date(r.timestamp).toLocaleString() : '-';
+          if (r.tab === 'GUT_CHECK') {
+            const vBadge = `<span class="badge ${escapeHtml(r.verdict || 'BE_COOL')}">${escapeHtml(r.verdict || 'BE_COOL')}</span>`;
+            const agents = Object.entries(r.agentTargets || {})
+              .map(([name, v]) => `<div><span class="muted">${escapeHtml(name)}:</span> ${escapeHtml(v)}</div>`).join('');
+            return `
+              <tr>
+                <td class="muted">${escapeHtml(ts)}</td>
+                <td><strong>${escapeHtml(r.ticker || '-')}</strong></td>
+                <td>GUT_CHECK</td>
+                <td>$${r.anchorPrice ?? '-'}</td>
+                <td>${vBadge}<div class="muted">"${escapeHtml(r.impulse || '')}"</div></td>
+                <td>${agents}</td>
+              </tr>
+            `;
+          }
+          const cons = Object.entries(r.consensus || {})
+            .map(([k, v]) => `<strong>${escapeHtml(k)}:</strong> $${v}`).join(' | ');
+          const agents = Object.entries(r.agentTargets || {})
+            .map(([name, map]) => {
+              const vals = Object.entries(map || {}).map(([k, v]) => `${k}: $${v}`).join(', ');
+              return `<div><span class="muted">${escapeHtml(name)}:</span> ${escapeHtml(vals)}</div>`;
+            }).join('');
+          return `
+            <tr>
+              <td class="muted">${escapeHtml(ts)}</td>
+              <td><strong>${escapeHtml(r.ticker || '-')}</strong></td>
+              <td>${escapeHtml(r.tab || '-')}</td>
+              <td>$${r.anchorPrice ?? '-'}</td>
+              <td>${cons || '-'}</td>
+              <td>${agents || '-'}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        body.innerHTML = `<tr><td colspan="6" class="sig-RED">Failed to load history: ${escapeHtml(e.message)}</td></tr>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    loadUniverse();
+  </script>
+</body>
+</html>

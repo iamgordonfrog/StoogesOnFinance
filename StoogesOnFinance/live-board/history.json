@@ -1,0 +1,627 @@
+[ {
+  "timestamp" : "2026-12-27T22:34:05.341094Z",
+  "ticker" : "MU",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "6mo" : 835.0,
+    "1yr" : 926.67,
+    "1.5yr" : 1021.67,
+    "2yr" : 1133.33
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "6mo" : 815.0,
+      "1yr" : 890.0,
+      "1.5yr" : 965.0,
+      "2yr" : 1040.0
+    },
+    "Agent_Fundamentals" : {
+      "6mo" : 845.0,
+      "1yr" : 930.0,
+      "1.5yr" : 1050.0,
+      "2yr" : 1180.0
+    },
+    "Agent_Quant" : {
+      "6mo" : 845.0,
+      "1yr" : 960.0,
+      "1.5yr" : 1050.0,
+      "2yr" : 1180.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T22:39:25.151442Z",
+  "ticker" : "MU",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "6mo" : 860.0,
+    "1yr" : 966.67,
+    "1.5yr" : 1086.67,
+    "2yr" : 1203.33
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "6mo" : 845.0,
+      "1yr" : 920.0,
+      "1.5yr" : 990.0,
+      "2yr" : 1050.0
+    },
+    "Agent_Fundamentals" : {
+      "6mo" : 845.0,
+      "1yr" : 930.0,
+      "1.5yr" : 1050.0,
+      "2yr" : 1180.0
+    },
+    "Agent_Quant" : {
+      "6mo" : 890.0,
+      "1yr" : 1050.0,
+      "1.5yr" : 1220.0,
+      "2yr" : 1380.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T22:40:09.077201Z",
+  "ticker" : "MU",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "1d" : 760.83,
+    "7d" : 773.4,
+    "30d" : 798.33
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 758.5,
+      "7d" : 772.0,
+      "30d" : 800.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 761.5,
+      "7d" : 768.2,
+      "30d" : 785.0
+    },
+    "Agent_Quant" : {
+      "1d" : 762.5,
+      "7d" : 780.0,
+      "30d" : 810.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:01:00.571835Z",
+  "ticker" : "MU",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "6mo" : 845.17,
+    "1yr" : 943.33,
+    "1.5yr" : 1046.83,
+    "2yr" : 1155.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "6mo" : 845.5,
+      "1yr" : 930.0,
+      "1.5yr" : 1010.5,
+      "2yr" : 1085.0
+    },
+    "Agent_Fundamentals" : {
+      "6mo" : 845.0,
+      "1yr" : 940.0,
+      "1.5yr" : 1050.0,
+      "2yr" : 1180.0
+    },
+    "Agent_Quant" : {
+      "6mo" : 845.0,
+      "1yr" : 960.0,
+      "1.5yr" : 1080.0,
+      "2yr" : 1200.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:01:33.298927Z",
+  "ticker" : "MU",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "1d" : 764.17,
+    "7d" : 779.67,
+    "30d" : 808.33
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 765.5,
+      "7d" : 782.0,
+      "30d" : 815.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 765.5,
+      "7d" : 782.0,
+      "30d" : 810.0
+    },
+    "Agent_Quant" : {
+      "1d" : 761.5,
+      "7d" : 775.0,
+      "30d" : 800.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:02:29.364751Z",
+  "ticker" : "ETHU/ETH-USD",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 1585.75,
+  "consensus" : {
+    "1d" : 1596.83,
+    "7d" : 1568.33,
+    "30d" : 1698.33
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 1592.5,
+      "7d" : 1540.0,
+      "30d" : 1685.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 1592.5,
+      "7d" : 1625.0,
+      "30d" : 1690.0
+    },
+    "Agent_Quant" : {
+      "1d" : 1605.5,
+      "7d" : 1540.0,
+      "30d" : 1720.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:11:38.585117Z",
+  "ticker" : "MU",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "6mo" : 845.0,
+    "1yr" : 946.67,
+    "1.5yr" : 1050.0,
+    "2yr" : 1150.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "6mo" : 845.0,
+      "1yr" : 930.0,
+      "1.5yr" : 1010.0,
+      "2yr" : 1090.0
+    },
+    "Agent_Fundamentals" : {
+      "6mo" : 845.0,
+      "1yr" : 930.0,
+      "1.5yr" : 1020.0,
+      "2yr" : 1110.0
+    },
+    "Agent_Quant" : {
+      "6mo" : 845.0,
+      "1yr" : 980.0,
+      "1.5yr" : 1120.0,
+      "2yr" : 1250.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:26:03.098361Z",
+  "ticker" : "MU",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "6mo" : 845.0,
+    "1yr" : 936.67,
+    "1.5yr" : 1023.33,
+    "2yr" : 1116.67
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "6mo" : 845.0,
+      "1yr" : 930.0,
+      "1.5yr" : 1010.0,
+      "2yr" : 1100.0
+    },
+    "Agent_Fundamentals" : {
+      "6mo" : 845.0,
+      "1yr" : 930.0,
+      "1.5yr" : 1010.0,
+      "2yr" : 1100.0
+    },
+    "Agent_Quant" : {
+      "6mo" : 845.0,
+      "1yr" : 950.0,
+      "1.5yr" : 1050.0,
+      "2yr" : 1150.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:29:52.886920Z",
+  "ticker" : "MU",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "1d" : 761.17,
+    "7d" : 783.0,
+    "30d" : 820.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 761.5,
+      "7d" : 782.0,
+      "30d" : 815.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 763.5,
+      "7d" : 782.0,
+      "30d" : 815.0
+    },
+    "Agent_Quant" : {
+      "1d" : 758.5,
+      "7d" : 785.0,
+      "30d" : 830.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:30:40.836116Z",
+  "ticker" : "BITU/BTC-USD",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 49071.34,
+  "consensus" : {
+    "1d" : 49100.0,
+    "7d" : 48350.0,
+    "30d" : 52166.67
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 48950.0,
+      "7d" : 47500.0,
+      "30d" : 52000.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 49100.0,
+      "7d" : 49750.0,
+      "30d" : 52000.0
+    },
+    "Agent_Quant" : {
+      "1d" : 49250.0,
+      "7d" : 47800.0,
+      "30d" : 52500.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:31:21.565532Z",
+  "ticker" : "MU/MU",
+  "etf" : "MU",
+  "tab" : "GUT_CHECK",
+  "anchorPrice" : 760.19,
+  "undPrice" : 760.19,
+  "verdict" : "BE_COOL",
+  "impulse" : "Checking MU against my portfolio plan.",
+  "limitPrice" : "",
+  "consensus" : {
+    "verdict" : "BE_COOL"
+  },
+  "agentTargets" : {
+    "Agent_Macro" : "BE_COOL",
+    "Agent_Fundamentals" : "BE_COOL",
+    "Agent_Quant" : "BE_COOL"
+  }
+}, {
+  "timestamp" : "2026-12-27T23:42:50.584876Z",
+  "ticker" : "MU",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "6mo" : 845.0,
+    "1yr" : 956.67,
+    "1.5yr" : 1063.33,
+    "2yr" : 1176.67
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "6mo" : 845.0,
+      "1yr" : 930.0,
+      "1.5yr" : 1020.0,
+      "2yr" : 1110.0
+    },
+    "Agent_Fundamentals" : {
+      "6mo" : 845.0,
+      "1yr" : 960.0,
+      "1.5yr" : 1050.0,
+      "2yr" : 1120.0
+    },
+    "Agent_Quant" : {
+      "6mo" : 845.0,
+      "1yr" : 980.0,
+      "1.5yr" : 1120.0,
+      "2yr" : 1300.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:43:31.671308Z",
+  "ticker" : "MU",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "1d" : 761.83,
+    "7d" : 778.4,
+    "30d" : 820.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 758.5,
+      "7d" : 775.0,
+      "30d" : 810.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 763.5,
+      "7d" : 778.2,
+      "30d" : 815.0
+    },
+    "Agent_Quant" : {
+      "1d" : 763.5,
+      "7d" : 782.0,
+      "30d" : 835.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:44:10.395377Z",
+  "ticker" : "MUU/MU",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "1d" : 758.5,
+    "7d" : 776.33,
+    "30d" : 811.67
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 758.5,
+      "7d" : 772.0,
+      "30d" : 815.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 758.5,
+      "7d" : 772.0,
+      "30d" : 795.0
+    },
+    "Agent_Quant" : {
+      "1d" : 758.5,
+      "7d" : 785.0,
+      "30d" : 825.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:44:28.649861Z",
+  "ticker" : "MUU/MU",
+  "etf" : "MUU",
+  "tab" : "GUT_CHECK",
+  "anchorPrice" : 13.49,
+  "undPrice" : 760.19,
+  "verdict" : "BE_COOL",
+  "impulse" : "Checking if I should stay cool or adjust my position.",
+  "limitPrice" : "",
+  "consensus" : {
+    "verdict" : "BE_COOL"
+  },
+  "agentTargets" : {
+    "Agent_Macro" : "BE_COOL",
+    "Agent_Fundamentals" : "BE_COOL",
+    "Agent_Quant" : "BE_COOL"
+  }
+}, {
+  "timestamp" : "2026-12-27T23:45:07.444338Z",
+  "ticker" : "MU/MU",
+  "etf" : "MU",
+  "tab" : "GUT_CHECK",
+  "anchorPrice" : 760.19,
+  "undPrice" : 760.19,
+  "verdict" : "BE_COOL",
+  "impulse" : "Checking MU against my portfolio plan.",
+  "limitPrice" : "",
+  "consensus" : {
+    "verdict" : "BE_COOL"
+  },
+  "agentTargets" : {
+    "Agent_Macro" : "BE_COOL",
+    "Agent_Fundamentals" : "BE_COOL",
+    "Agent_Quant" : "BE_COOL"
+  }
+}, {
+  "timestamp" : "2026-12-27T23:45:37.195400Z",
+  "ticker" : "NVDA",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 141.83,
+  "consensus" : {
+    "1d" : 141.83,
+    "7d" : 142.47,
+    "30d" : 149.5
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 141.5,
+      "7d" : 143.2,
+      "30d" : 150.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 142.5,
+      "7d" : 145.0,
+      "30d" : 150.0
+    },
+    "Agent_Quant" : {
+      "1d" : 141.5,
+      "7d" : 139.2,
+      "30d" : 148.5
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:53:20.952421Z",
+  "ticker" : "NBIS",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 95.17,
+  "consensus" : {
+    "6mo" : 119.83,
+    "1yr" : 164.0,
+    "1.5yr" : 210.0,
+    "2yr" : 255.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "6mo" : 108.5,
+      "1yr" : 142.0,
+      "1.5yr" : 185.0,
+      "2yr" : 220.0
+    },
+    "Agent_Fundamentals" : {
+      "6mo" : 135.5,
+      "1yr" : 185.0,
+      "1.5yr" : 235.0,
+      "2yr" : 290.0
+    },
+    "Agent_Quant" : {
+      "6mo" : 115.5,
+      "1yr" : 165.0,
+      "1.5yr" : 210.0,
+      "2yr" : 255.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:53:54.184842Z",
+  "ticker" : "NBIS",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 95.17,
+  "consensus" : {
+    "1d" : 95.4,
+    "7d" : 96.35,
+    "30d" : 99.33
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 95.5,
+      "7d" : 98.25,
+      "30d" : 105.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 94.85,
+      "7d" : 92.4,
+      "30d" : 88.5
+    },
+    "Agent_Quant" : {
+      "1d" : 95.85,
+      "7d" : 98.4,
+      "30d" : 104.5
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:54:20.085881Z",
+  "ticker" : "MUU/MU",
+  "etf" : "MUU",
+  "tab" : "GUT_CHECK",
+  "anchorPrice" : 13.49,
+  "undPrice" : 760.19,
+  "verdict" : "BE_COOL",
+  "impulse" : "Checking if I should stay cool or adjust my position.",
+  "limitPrice" : "",
+  "consensus" : {
+    "verdict" : "BE_COOL"
+  },
+  "agentTargets" : {
+    "Agent_Macro" : "BE_COOL",
+    "Agent_Fundamentals" : "BE_COOL",
+    "Agent_Quant" : "BE_COOL"
+  }
+}, {
+  "timestamp" : "2026-12-27T23:54:28.678766Z",
+  "ticker" : "MUU/MU",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "1d" : 760.17,
+    "7d" : 775.0,
+    "30d" : 801.67
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 758.5,
+      "7d" : 775.0,
+      "30d" : 800.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 758.5,
+      "7d" : 765.0,
+      "30d" : 795.0
+    },
+    "Agent_Quant" : {
+      "1d" : 763.5,
+      "7d" : 785.0,
+      "30d" : 810.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-27T23:55:06.045680Z",
+  "ticker" : "MU/MU",
+  "etf" : "MU",
+  "tab" : "GUT_CHECK",
+  "anchorPrice" : 760.19,
+  "undPrice" : 760.19,
+  "verdict" : "BE_COOL",
+  "impulse" : "Checking MU against my portfolio plan.",
+  "limitPrice" : "",
+  "consensus" : {
+    "verdict" : "BE_COOL"
+  },
+  "agentTargets" : {
+    "Agent_Macro" : "BE_COOL",
+    "Agent_Fundamentals" : "BE_COOL",
+    "Agent_Quant" : "BE_COOL"
+  }
+}, {
+  "timestamp" : "2026-12-27T23:57:05.406564Z",
+  "ticker" : "MUU/MU",
+  "etf" : "MUU",
+  "tab" : "GUT_CHECK",
+  "anchorPrice" : 13.49,
+  "undPrice" : 760.19,
+  "verdict" : "BE_COOL",
+  "impulse" : "Checking if I should stay cool or adjust my position.",
+  "limitPrice" : "",
+  "consensus" : {
+    "verdict" : "BE_COOL"
+  },
+  "agentTargets" : {
+    "Agent_Macro" : "BE_COOL",
+    "Agent_Fundamentals" : "BE_COOL",
+    "Agent_Quant" : "BE_COOL"
+  }
+}, {
+  "timestamp" : "2026-12-28T00:02:41.600547Z",
+  "ticker" : "MU",
+  "tab" : "LONG_TERM",
+  "anchorPrice" : 760.19,
+  "consensus" : {
+    "6mo" : 875.00,
+    "1yr" : 1020.00,
+    "1.5yr" : 1143.33,
+    "2yr" : 1286.67
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "6mo" : 845.0,
+      "1yr" : 960.0,
+      "1.5yr" : 1050.0,
+      "2yr" : 1180.0
+    },
+    "Agent_Fundamentals" : {
+      "6mo" : 890.0,
+      "1yr" : 1050.0,
+      "1.5yr" : 1180.0,
+      "2yr" : 1300.0
+    },
+    "Agent_Quant" : {
+      "6mo" : 890.0,
+      "1yr" : 1050.0,
+      "1.5yr" : 1200.0,
+      "2yr" : 1380.0
+    }
+  }
+} ]
