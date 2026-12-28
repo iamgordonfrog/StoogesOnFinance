@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -38,10 +39,15 @@ public class LiveBoardController {
     private static final BigDecimal OUTPUT_RATE_PER_1M = new BigDecimal("0.40");
     private static final BigDecimal ONE_MILLION = new BigDecimal("1000000");
 
+    // Quote cache TTLs (ms)
+    private static final long CRYPTO_TTL_MS = 20_000L;
+    private static final long EQUITY_TTL_MS = 30_000L;
+
     private final BoardProperties props;
     private final RestClient restClient;
     private final ObjectMapper mapper = new ObjectMapper();
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+    private final ConcurrentHashMap<String, CachedQuote> quoteCache = new ConcurrentHashMap<>();
 
     private final AtomicInteger runCount = new AtomicInteger(0);
     private final AtomicLong totalTokens = new AtomicLong(0);
@@ -100,26 +106,49 @@ public class LiveBoardController {
     }
 
     @GetMapping("/quote")
-    public Map<String, Object> singleQuote(@RequestParam String symbol) {
+    public Map<String, Object> singleQuote(
+            @RequestParam String symbol,
+            @RequestParam(required = false, defaultValue = "false") boolean refresh) {
         String sym = symbol.trim().toUpperCase();
-        QuoteResult q = fetchLiveQuote(sym);
+        QuoteResult q = fetchLiveQuote(sym, refresh);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("symbol", sym);
         out.put("price", q.price());
         out.put("source", q.source());
+        out.put("asOf", q.asOf().toString());
         return out;
     }
 
     @GetMapping("/leveraged")
-    public Map<String, Object> leveragedWatchlist() {
+    public Map<String, Object> leveragedWatchlist(
+            @RequestParam(required = false, defaultValue = "false") boolean refresh) {
+
         List<Map<String, Object>> rows = new ArrayList<>();
         Map<String, QuoteResult> undCache = new LinkedHashMap<>();
+
+        List<String> symbolsToFetch = new ArrayList<>();
+        for (Map<String, String> item : LEVERAGED_WATCHLIST) {
+            symbolsToFetch.add(item.get("etf"));
+            String und = item.get("underlying");
+            if (!symbolsToFetch.contains(und)) {
+                symbolsToFetch.add(und);
+            }
+        }
+        Map<String, CompletableFuture<QuoteResult>> futures = new LinkedHashMap<>();
+        for (String sym : symbolsToFetch) {
+            futures.put(sym, CompletableFuture.supplyAsync(() -> fetchLiveQuote(sym, refresh), executor));
+        }
+        Map<String, QuoteResult> resolved = new LinkedHashMap<>();
+        for (Map.Entry<String, CompletableFuture<QuoteResult>> e : futures.entrySet()) {
+            resolved.put(e.getKey(), e.getValue().join());
+        }
 
         for (Map<String, String> item : LEVERAGED_WATCHLIST) {
             String etf = item.get("etf");
             String und = item.get("underlying");
-            QuoteResult etfQuote = fetchLiveQuote(etf);
-            QuoteResult undQuote = undCache.computeIfAbsent(und, this::fetchLiveQuote);
+            QuoteResult etfQuote = resolved.get(etf);
+            QuoteResult undQuote = resolved.get(und);
+            undCache.put(und, undQuote);
 
             SignalResult sig = evaluateSignal(etf, und, undQuote.price().doubleValue());
 
@@ -130,7 +159,10 @@ public class LiveBoardController {
             row.put("direction", item.get("direction"));
             row.put("etfPrice", etfQuote.price());
             row.put("etfSource", etfQuote.source());
+            row.put("etfAsOf", etfQuote.asOf().toString());
             row.put("underlyingPrice", undQuote.price());
+            row.put("undSource", undQuote.source());
+            row.put("undAsOf", undQuote.asOf().toString());
             row.put("ahEligible", item.get("ah"));
             row.put("spreadNote", item.get("spreadNote"));
             row.put("signal", sig.color());
@@ -139,25 +171,23 @@ public class LiveBoardController {
         }
 
         List<Map<String, Object>> battles = List.of(
-            buildBattle("MU",      undCache.computeIfAbsent("MU", this::fetchLiveQuote).price(),      "$743-$755",      "$775-$778.65",  "5th rejection at $775 wall"),
-            buildBattle("NVDA",    undCache.computeIfAbsent("NVDA", this::fetchLiveQuote).price(),    "$132.45-$134",   "$140-$142",     "Bouncing vs. export/S&P overhang"),
-            buildBattle("NBIS",    undCache.computeIfAbsent("NBIS", this::fetchLiveQuote).price(),    "$88-$90.72",     "$98-$100 / $108","Pinned below broken $98-$100 shelf"),
-            buildBattle("GOOG",    undCache.computeIfAbsent("GOOG", this::fetchLiveQuote).price(),    "$270-$275",      "$290-$295",     "Quiet defense above starter zone"),
-            buildBattle("HOOD",    undCache.computeIfAbsent("HOOD", this::fetchLiveQuote).price(),    "$70-$72",        "$79-$81",       "Mid-range chop inside Dec band"),
-            buildBattle("ETH-USD", undCache.computeIfAbsent("ETH-USD", this::fetchLiveQuote).price(), "$1,476 / $1,376","$1,545-$1,600", "ETHD hedge open; stop at $1,600"),
-            buildBattle("BTC-USD", undCache.computeIfAbsent("BTC-USD", this::fetchLiveQuote).price(), "$44,877",        "$49,539",       "Holding green above $46k")
+            buildBattle("MU",      undCache.get("MU").price(),      "$743-$755",      "$775-$778.65",  "5th rejection at $775 wall"),
+            buildBattle("NVDA",    undCache.get("NVDA").price(),    "$132.45-$134",   "$140-$142",     "Bouncing vs. export/S&P overhang"),
+            buildBattle("NBIS",    undCache.get("NBIS").price(),    "$88-$90.72",     "$98-$100 / $108","Pinned below broken $98-$100 shelf"),
+            buildBattle("GOOG",    undCache.get("GOOG").price(),    "$270-$275",      "$290-$295",     "Quiet defense above starter zone"),
+            buildBattle("HOOD",    undCache.get("HOOD").price(),    "$70-$72",        "$79-$81",       "Mid-range chop inside Dec band"),
+            buildBattle("ETH-USD", undCache.get("ETH-USD").price(), "$1,476 / $1,376","$1,545-$1,600", "ETHD hedge open; stop at $1,600"),
+            buildBattle("BTC-USD", undCache.get("BTC-USD").price(), "$44,877",        "$49,539",       "Holding green above $46k")
         );
 
         Map<String, Object> out = new LinkedHashMap<>();
+        out.put("asOf", Instant.now().toString());
         out.put("items", rows);
         out.put("battles", battles);
         out.put("budget", buildBudgetSnapshot());
         return out;
     }
 
-    // -------------------------------------------------------------------------
-    // Iteration 5: 2x Leveraged ETF 8-Hour Gut-Check (No Lockouts + Hourly Digest)
-    // -------------------------------------------------------------------------
     @PostMapping("/gut-check")
     @SuppressWarnings("unchecked")
     public Map<String, Object> gutCheck(
@@ -170,8 +200,8 @@ public class LiveBoardController {
         String etfSym = etf.trim().toUpperCase();
         String undSym = underlying.trim().toUpperCase();
 
-        QuoteResult etfQuote = fetchLiveQuote(etfSym);
-        QuoteResult undQuote = fetchLiveQuote(undSym);
+        QuoteResult etfQuote = fetchLiveQuote(etfSym, true);
+        QuoteResult undQuote = fetchLiveQuote(undSym, true);
         BigDecimal etfPrice = etfQuote.price();
         BigDecimal undPrice = undQuote.price();
 
@@ -215,7 +245,6 @@ public class LiveBoardController {
             .filter(Objects::nonNull)
             .toList();
 
-        // Majority / severity vote for Council Temperature
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (Map<String, Object> c : checks) {
             String v = String.valueOf(c.getOrDefault("verdict", "BE_COOL")).toUpperCase();
@@ -238,7 +267,6 @@ public class LiveBoardController {
                 .orElse("BE_COOL");
         }
 
-        // Underlying % move that triggers a -20% ETF stop (~10% for 2x)
         double absLev = direction.toLowerCase().contains("1x") ? 1.0 : 2.0;
         double undMovePctForStop = 20.0 / absLev;
 
@@ -246,7 +274,6 @@ public class LiveBoardController {
         saveBudgetState();
         appendGutCheckHistory(etfSym, undSym, etfPrice, undPrice, consensusVerdict, cleanImpulse, limitPrice.trim(), checks);
 
-        // Compute checks in the last 60 minutes for this ETF
         long nowMs = System.currentTimeMillis();
         long oneHourAgoMs = nowMs - 3_600_000L;
         List<Map<String, Object>> recentChecks = new ArrayList<>();
@@ -266,7 +293,10 @@ public class LiveBoardController {
         resp.put("underlying", undSym);
         resp.put("direction", direction);
         resp.put("etfPrice", etfPrice);
+        resp.put("etfSource", etfQuote.source());
         resp.put("undPrice", undPrice);
+        resp.put("undSource", undQuote.source());
+        resp.put("asOf", Instant.now().toString());
         resp.put("signal", sig.color());
         resp.put("signalReason", sig.reason());
         resp.put("ruleNote", ruleNote);
@@ -357,9 +387,6 @@ public class LiveBoardController {
         return b;
     }
 
-    // -------------------------------------------------------------------------
-    // Live SSE Streaming Endpoint (Parallel Virtual Threads + History Logging)
-    // -------------------------------------------------------------------------
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @SuppressWarnings("unchecked")
     public SseEmitter streamRun(
@@ -378,13 +405,13 @@ public class LiveBoardController {
                     return;
                 }
 
-                QuoteResult quote = fetchLiveQuote(sym);
+                QuoteResult quote = fetchLiveQuote(sym, true);
                 BigDecimal anchorPrice = quote.price();
 
                 Map<String, BigDecimal> benchmarks = new LinkedHashMap<>();
-                benchmarks.put("VIX", fetchLiveQuote("^VIX").price());
-                benchmarks.put("SPX", fetchLiveQuote("^GSPC").price());
-                benchmarks.put("QQQ", fetchLiveQuote("QQQ").price());
+                benchmarks.put("VIX", fetchLiveQuote("^VIX", false).price());
+                benchmarks.put("SPX", fetchLiveQuote("^GSPC", false).price());
+                benchmarks.put("QQQ", fetchLiveQuote("QQQ", false).price());
 
                 List<String> horizons = tab.equals("LONG_TERM")
                     ? List.of("6mo", "1yr", "1.5yr", "2yr")
@@ -396,6 +423,7 @@ public class LiveBoardController {
                     "focusHorizon", focusHorizon,
                     "anchorPrice", anchorPrice,
                     "quoteSource", quote.source(),
+                    "asOf", quote.asOf().toString(),
                     "benchmarks", benchmarks,
                     "horizons", horizons
                 ));
@@ -414,7 +442,6 @@ public class LiveBoardController {
                       + "Cite liquidation imbalance, funding rate, and Deribit options max pain in wave2VerificationNote."
                     : "";
 
-                // Phase 1: Round 1 (Parallel)
                 List<String> urls = props.getAgentUrls();
                 List<CompletableFuture<Map<String, Object>>> r1Futures = urls.stream()
                     .map(url -> CompletableFuture.supplyAsync(() -> {
@@ -448,7 +475,6 @@ public class LiveBoardController {
                     .map(String::valueOf)
                     .toList();
 
-                // Phase 2: Cross-Agent Exchange (Parallel + myRound1 fix)
                 List<CompletableFuture<Map<String, Object>>> exFutures = new ArrayList<>();
                 for (int i = 0; i < round1.size(); i++) {
                     final int idx = i;
@@ -489,7 +515,6 @@ public class LiveBoardController {
                 }
                 exFutures.forEach(CompletableFuture::join);
 
-                // Phase 3: Finalize (Parallel)
                 List<CompletableFuture<Map<String, Object>>> finFutures = urls.stream()
                     .map(url -> CompletableFuture.supplyAsync(() -> {
                         Map<String, Object> f = restClient.post()
@@ -541,9 +566,6 @@ public class LiveBoardController {
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Parallelized /predict-etf (with myRound1 fix + Token & History Tracking)
-    // -------------------------------------------------------------------------
     @PostMapping("/predict-etf")
     @SuppressWarnings("unchecked")
     public Map<String, Object> predictEtf(
@@ -555,8 +577,8 @@ public class LiveBoardController {
         String etfSym = etf.trim().toUpperCase();
         String undSym = underlying.trim().toUpperCase();
 
-        QuoteResult etfQuote = fetchLiveQuote(etfSym);
-        QuoteResult undQuote = fetchLiveQuote(undSym);
+        QuoteResult etfQuote = fetchLiveQuote(etfSym, true);
+        QuoteResult undQuote = fetchLiveQuote(undSym, true);
         BigDecimal etfPrice = etfQuote.price();
         BigDecimal undPrice = undQuote.price();
 
@@ -706,7 +728,10 @@ public class LiveBoardController {
         response.put("direction", direction);
         response.put("leverage", leverage);
         response.put("etfPrice", etfPrice);
+        response.put("etfSource", etfQuote.source());
         response.put("undPrice", undPrice);
+        response.put("undSource", undQuote.source());
+        response.put("asOf", Instant.now().toString());
         response.put("trancheSize", trancheSize);
         response.put("estShares", shares);
         response.put("horizons", horizons);
@@ -722,9 +747,6 @@ public class LiveBoardController {
         return response;
     }
 
-    // -------------------------------------------------------------------------
-    // Parallelized /run fallback (with myRound1 fix + Token & History Tracking)
-    // -------------------------------------------------------------------------
     @PostMapping("/run")
     @SuppressWarnings("unchecked")
     public Map<String, Object> run(
@@ -737,13 +759,13 @@ public class LiveBoardController {
             return Map.of("error", "Ticker not in strict Stooges universe: " + sym);
         }
 
-        QuoteResult quote = fetchLiveQuote(sym);
+        QuoteResult quote = fetchLiveQuote(sym, true);
         BigDecimal anchorPrice = quote.price();
 
         Map<String, BigDecimal> benchmarks = new LinkedHashMap<>();
-        benchmarks.put("VIX", fetchLiveQuote("^VIX").price());
-        benchmarks.put("SPX", fetchLiveQuote("^GSPC").price());
-        benchmarks.put("QQQ", fetchLiveQuote("QQQ").price());
+        benchmarks.put("VIX", fetchLiveQuote("^VIX", false).price());
+        benchmarks.put("SPX", fetchLiveQuote("^GSPC", false).price());
+        benchmarks.put("QQQ", fetchLiveQuote("QQQ", false).price());
 
         String wave1Query = ("ETH-USD".equals(sym) && "TACTICAL".equals(tab))
             ? "Ethereum ETH liquidation heatmap funding rate open interest Deribit max pain ETF flows Dec 2026"
@@ -865,6 +887,7 @@ public class LiveBoardController {
         response.put("focusHorizon", focusHorizon);
         response.put("anchorPrice", anchorPrice);
         response.put("quoteSource", quote.source());
+        response.put("asOf", quote.asOf().toString());
         response.put("benchmarks", benchmarks);
         response.put("horizons", horizons);
         response.put("round1", round1);
@@ -875,9 +898,6 @@ public class LiveBoardController {
         return response;
     }
 
-    // -------------------------------------------------------------------------
-    // Persistent Forecast & Gut-Check History Log (history.json)
-    // -------------------------------------------------------------------------
     @SuppressWarnings("unchecked")
     private synchronized List<Map<String, Object>> loadHistory() {
         try {
@@ -954,9 +974,6 @@ public class LiveBoardController {
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Persistent API Budget Tracker (api-budget.json)
-    // -------------------------------------------------------------------------
     private void recordUsageFromResponse(Map<String, Object> agentResponse) {
         if (agentResponse == null || !(agentResponse.get("usage") instanceof Map<?, ?> usage)) {
             return;
@@ -1004,7 +1021,6 @@ public class LiveBoardController {
                     spentUsd.set(new BigDecimal(String.valueOf(state.get("spent"))));
                 }
             } else {
-                // Seed from actual Google Cloud Billing baseline ($0.47 Dec 1-27, 2026)
                 spentUsd.set(new BigDecimal("0.470000"));
                 saveBudgetState();
             }
@@ -1077,24 +1093,40 @@ public class LiveBoardController {
     }
 
     @SuppressWarnings("unchecked")
-    private QuoteResult fetchLiveQuote(String symbol) {
+    private QuoteResult fetchLiveQuote(String symbol, boolean forceRefresh) {
+        long now = System.currentTimeMillis();
+        long ttl = symbol.endsWith("-USD") ? CRYPTO_TTL_MS : EQUITY_TTL_MS;
+
+        if (!forceRefresh) {
+            CachedQuote cached = quoteCache.get(symbol);
+            if (cached != null && (now - cached.cachedAtMs()) < ttl) {
+                return cached.quote();
+            }
+        }
+
         try {
             Map<String, Object> res = restClient.get()
-                .uri("https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?interval=1d&range=1d", symbol)
+                .uri("https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?interval=1m&range=1d&includePrePost=true", symbol)
                 .header("User-Agent", "Mozilla/5.0")
                 .retrieve()
                 .body(Map.class);
 
             if (res != null && res.get("chart") instanceof Map<?, ?> chart) {
                 Object resultObj = chart.get("result");
-                if (resultObj instanceof List<?> results && !results.isEmpty()) {
-                    Object first = results.get(0);
-                    if (first instanceof Map<?, ?> firstMap && firstMap.get("meta") instanceof Map<?, ?> meta) {
+                if (resultObj instanceof List<?> results && !results.isEmpty() && results.get(0) instanceof Map<?, ?> firstMap) {
+                    BigDecimal latestClose = extractLatestIntradayClose(firstMap);
+                    if (latestClose != null) {
+                        QuoteResult q = new QuoteResult(latestClose, "LIVE", Instant.now());
+                        quoteCache.put(symbol, new CachedQuote(q, now));
+                        return q;
+                    }
+                    if (firstMap.get("meta") instanceof Map<?, ?> meta) {
                         Object priceObj = meta.get("regularMarketPrice");
                         if (priceObj != null) {
-                            BigDecimal price = new BigDecimal(String.valueOf(priceObj))
-                                .setScale(2, RoundingMode.HALF_UP);
-                            return new QuoteResult(price, "LIVE");
+                            BigDecimal price = new BigDecimal(String.valueOf(priceObj)).setScale(2, RoundingMode.HALF_UP);
+                            QuoteResult q = new QuoteResult(price, "LIVE", Instant.now());
+                            quoteCache.put(symbol, new CachedQuote(q, now));
+                            return q;
                         }
                     }
                 }
@@ -1108,13 +1140,31 @@ public class LiveBoardController {
             case "QQQ" -> new BigDecimal("671.61");
             default -> SAMPLE_QUOTES.getOrDefault(symbol, new BigDecimal("0.00"));
         };
-        return new QuoteResult(fallback, "FALLBACK");
+        return new QuoteResult(fallback, "FALLBACK", Instant.now());
+    }
+
+    private BigDecimal extractLatestIntradayClose(Map<?, ?> firstMap) {
+        if (!(firstMap.get("indicators") instanceof Map<?, ?> indicators)) return null;
+        if (!(indicators.get("quote") instanceof List<?> quotes) || quotes.isEmpty()) return null;
+        if (!(quotes.get(0) instanceof Map<?, ?> quoteObj)) return null;
+        if (!(quoteObj.get("close") instanceof List<?> closes) || closes.isEmpty()) return null;
+
+        for (int i = closes.size() - 1; i >= 0; i--) {
+            Object val = closes.get(i);
+            if (val != null) {
+                try {
+                    return new BigDecimal(String.valueOf(val)).setScale(2, RoundingMode.HALF_UP);
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+        return null;
     }
 
     private BigDecimal round2(double v) {
         return BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP);
     }
 
-    private record QuoteResult(BigDecimal price, String source) {}
+    private record QuoteResult(BigDecimal price, String source, Instant asOf) {}
+    private record CachedQuote(QuoteResult quote, long cachedAtMs) {}
     private record SignalResult(String color, String reason) {}
 }

@@ -53,7 +53,6 @@
       padding: 8px 12px;
       font-size: 14px;
     }
-    /* Inverse of Long Term (active): Gold fill, Baylor Green text & border */
     button#runBtn {
       background: var(--baylor-gold);
       border: 2px solid var(--baylor-green);
@@ -185,7 +184,6 @@
     .sig-GREEN { color: var(--green); font-weight: 700; }
     .sig-YELLOW { color: var(--baylor-gold); font-weight: 700; }
     .sig-RED { color: var(--red); font-weight: 700; }
-    /* Full Gold Border around CONSENSUS row */
     .consensus-row {
       font-weight: 700;
       background: #0d1f18;
@@ -195,13 +193,8 @@
       border-top: 2px solid var(--baylor-gold);
       border-bottom: 2px solid var(--baylor-gold);
     }
-    .consensus-row td:first-child {
-      border-left: 2px solid var(--baylor-gold);
-    }
-    .consensus-row td:last-child {
-      border-right: 2px solid var(--baylor-gold);
-    }
-    /* Full Gold Border around Predict & Gut-Check consensus panels */
+    .consensus-row td:first-child { border-left: 2px solid var(--baylor-gold); }
+    .consensus-row td:last-child { border-right: 2px solid var(--baylor-gold); }
     .predict-panel {
       margin-top: 16px;
       margin-bottom: 20px;
@@ -250,6 +243,15 @@
       margin-top: 4px;
       color: var(--baylor-gold);
     }
+    .src-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .src-LIVE { background: rgba(21,71,52,.7); color: #86efac; }
+    .src-FALLBACK { background: rgba(248,81,73,.25); color: var(--red); }
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
@@ -262,7 +264,7 @@
     <div class="controls">
       <button class="tab-btn active" id="tabLong" onclick="setTab('LONG_TERM')">Long Term</button>
       <button class="tab-btn" id="tabTactical" onclick="setTab('TACTICAL')">Tactical</button>
-      <button class="tab-btn" id="tabLev" onclick="loadLeveraged()">2x Watchlist</button>
+      <button class="tab-btn" id="tabLev" onclick="loadLeveraged(false)">2x Watchlist</button>
       <button class="tab-btn" id="tabHistory" onclick="loadHistory()">History</button>
       <a href="/portfolio" target="_blank" class="tab-btn" style="text-decoration:none; border:1px solid var(--border); border-radius:6px; padding:8px 12px; font-size:14px;">Portfolio ↗</a>
       <select id="tickerSelect"></select>
@@ -292,6 +294,13 @@
   <div id="leveragedView" style="display:none;">
     <div class="section-title">
       <span>Leveraged ETF Watchlist (Rows 41–50) — 8-Hour Risk Desk</span>
+      <span style="display:flex; align-items:center; gap:10px; font-size:12px; text-transform:none; letter-spacing:0;">
+        <span class="muted" id="levUpdatedText">Updated: —</span>
+        <label class="muted" style="cursor:pointer;">
+          <input type="checkbox" id="levAutoRefresh" checked onchange="toggleLevAutoRefresh()" /> Auto (30s)
+        </label>
+        <button class="btn-sm" onclick="loadLeveraged(true)">Refresh Now</button>
+      </span>
     </div>
 
     <div class="toolbar-box">
@@ -349,6 +358,9 @@
     let currentForecasts = [];
     let activeStream = null;
     let lastHourlySummaryText = '';
+    let levInterval = null;
+    let levTickInterval = null;
+    let lastLevAsOfMs = null;
 
     function hideAllViews() {
       document.getElementById('councilView').style.display = 'none';
@@ -358,6 +370,7 @@
       document.getElementById('tabTactical').classList.remove('active');
       document.getElementById('tabLev').classList.remove('active');
       document.getElementById('tabHistory').classList.remove('active');
+      stopLevAutoRefresh();
     }
 
     function setTab(tab) {
@@ -366,6 +379,30 @@
       document.getElementById('councilView').style.display = 'block';
       document.getElementById('tabLong').classList.toggle('active', tab === 'LONG_TERM');
       document.getElementById('tabTactical').classList.toggle('active', tab === 'TACTICAL');
+    }
+
+    function stopLevAutoRefresh() {
+      if (levInterval) { clearInterval(levInterval); levInterval = null; }
+      if (levTickInterval) { clearInterval(levTickInterval); levTickInterval = null; }
+    }
+
+    function toggleLevAutoRefresh() {
+      stopLevAutoRefresh();
+      const levVisible = document.getElementById('leveragedView').style.display !== 'none';
+      const checked = document.getElementById('levAutoRefresh').checked;
+      if (levVisible && checked) {
+        levInterval = setInterval(() => loadLeveraged(true), 30_000);
+      }
+      if (levVisible) {
+        levTickInterval = setInterval(updateLevAgeLabel, 1000);
+      }
+    }
+
+    function updateLevAgeLabel() {
+      const el = document.getElementById('levUpdatedText');
+      if (!el || !lastLevAsOfMs) return;
+      const secs = Math.max(0, Math.floor((Date.now() - lastLevAsOfMs) / 1000));
+      el.textContent = `Updated ${secs}s ago (${new Date(lastLevAsOfMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
     }
 
     async function loadUniverse() {
@@ -519,14 +556,18 @@
       document.getElementById('forecastBody').appendChild(tr);
     }
 
-    async function loadLeveraged() {
+    async function loadLeveraged(forceRefresh = false) {
       hideAllViews();
       document.getElementById('leveragedView').style.display = 'block';
       document.getElementById('tabLev').classList.add('active');
 
-      const res = await fetch('/api/board/leveraged');
+      const res = await fetch(`/api/board/leveraged?refresh=${forceRefresh ? 'true' : 'false'}`);
       const data = await res.json();
       renderBudget(data.budget);
+
+      lastLevAsOfMs = data.asOf ? Date.parse(data.asOf) : Date.now();
+      updateLevAgeLabel();
+      toggleLevAutoRefresh();
 
       document.getElementById('levBody').innerHTML = (data.items || []).map(r => `
         <tr>
@@ -534,8 +575,8 @@
           <td><strong>${escapeHtml(r.etf)}</strong></td>
           <td>${escapeHtml(r.underlying)}</td>
           <td>${escapeHtml(r.direction)}</td>
-          <td>$${r.etfPrice}</td>
-          <td>$${r.underlyingPrice}</td>
+          <td>$${r.etfPrice}<span class="src-tag src-${escapeHtml(r.etfSource || 'LIVE')}">${escapeHtml(r.etfSource || 'LIVE')}</span></td>
+          <td>$${r.underlyingPrice}<span class="src-tag src-${escapeHtml(r.undSource || 'LIVE')}">${escapeHtml(r.undSource || 'LIVE')}</span></td>
           <td class="sig-${r.signal}">${r.signal}</td>
           <td>
             <div>${escapeHtml(r.signalReason || '')}</div>
@@ -594,7 +635,7 @@
 
         lastHourlySummaryText = [
           `[StoogesOnFinance Hourly Rollup] ${d.etf} (${d.direction} ${d.underlying})`,
-          `Live: ${d.etf} $${d.etfPrice} | ${d.underlying} $${d.undPrice} | Signal: ${d.signal} (${d.signalReason})`,
+          `Live: ${d.etf} $${d.etfPrice} (${d.etfSource}) | ${d.underlying} $${d.undPrice} (${d.undSource}) | Signal: ${d.signal} (${d.signalReason})`,
           `Active Sell Limit: ${d.limitPrice ? '$' + d.limitPrice : 'None'} | Council Verdict: ${verdictLabel}`,
           `Checks in last 60m: ${d.checksLastHour}`,
           `Latest Agent Notes:`,

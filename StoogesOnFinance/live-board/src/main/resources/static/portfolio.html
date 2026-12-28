@@ -27,7 +27,7 @@
       padding: 20px;
     }
     h1 { margin: 0 0 4px 0; font-size: 20px; color: var(--baylor-gold); }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
     .card h3 { margin: 0 0 8px; font-size: 14px; color: var(--baylor-gold); display: flex; justify-content: space-between; align-items: center; }
@@ -71,7 +71,6 @@
     .badge.STICK_WITH_LIMIT { background: rgba(21,71,52,.65); color: var(--baylor-gold); border: 1px solid var(--baylor-gold); }
     .badge.TRIM { background: rgba(255,184,28,.2); color: var(--baylor-gold); border: 1px solid var(--baylor-gold); }
     .badge.HARD_STOP { background: rgba(239,68,68,.25); color: var(--red); border: 1px solid var(--red); }
-    /* Full Gold Border around Gut-Check Consensus panel */
     .panel {
       margin: 16px 0;
       background: #07120d;
@@ -110,7 +109,16 @@
     <strong style="color:var(--text);">Portfolio &amp; Plan</strong>
   </div>
   <h1>StoogesOnFinance — Portfolio &amp; Action Plan</h1>
-  <div class="sub" id="asOf">Loading...</div>
+  <div class="sub">
+    <span id="asOf">Loading...</span>
+    <span style="display:flex; align-items:center; gap:10px;">
+      <span id="liveUpdatedText"></span>
+      <label style="cursor:pointer;">
+        <input type="checkbox" id="autoRefreshChk" checked onchange="toggleAutoRefresh()" /> Auto (30s)
+      </label>
+      <button class="btn-sm" onclick="loadPortfolio(true)">Refresh Now</button>
+    </span>
+  </div>
 
   <div class="grid" id="summaryGrid"></div>
 
@@ -149,6 +157,9 @@
     const fmtUsd = v => v == null ? "—" : "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtPct = v => v == null ? "—" : (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%";
     let lastSummary = "";
+    let autoTimer = null;
+    let tickTimer = null;
+    let lastFetchMs = null;
 
     const UNDERLYING_MAP = {
       MUU: { underlying: "MU", direction: "2x Long" },
@@ -169,6 +180,19 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function toggleAutoRefresh() {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      if (document.getElementById("autoRefreshChk").checked) {
+        autoTimer = setInterval(() => loadPortfolio(true), 30_000);
+      }
+    }
+
+    function updateAge() {
+      if (!lastFetchMs) return;
+      const secs = Math.max(0, Math.floor((Date.now() - lastFetchMs) / 1000));
+      document.getElementById("liveUpdatedText").textContent = `Updated ${secs}s ago`;
     }
 
     async function runPortfolioGutCheck(ticker, limitPrice, btn) {
@@ -239,53 +263,79 @@
       }
     }
 
-    fetch("/api/portfolio")
-      .then(r => r.json())
-      .then(data => {
-        const g = data.guardrails;
-        const projCash = g.brokerageLinkSettledCashUsd + g.brokerageLinkPendingActivityUsd + g.brokerageLinkPendingSettlementUsd;
-        document.getElementById("asOf").textContent = `Snapshot as of ${data.asOf} — ${g.notes}`;
+    async function loadPortfolio(refreshQuotes = false) {
+      const res = await fetch("/api/portfolio");
+      const data = await res.json();
+      const g = data.guardrails;
+      const projCash = g.brokerageLinkSettledCashUsd + g.brokerageLinkPendingActivityUsd + g.brokerageLinkPendingSettlementUsd;
+      document.getElementById("asOf").textContent = `Snapshot as of ${data.asOf} — ${g.notes}`;
 
-        document.getElementById("summaryGrid").innerHTML = `
-          <div class="card"><div class="label">BrokerageLink Settled Cash</div><div class="value">${fmtUsd(g.brokerageLinkSettledCashUsd)}</div><div class="note">+ ${fmtUsd(g.brokerageLinkPendingActivityUsd)} pending activity</div></div>
-          <div class="card"><div class="label">Projected Tue Cash</div><div class="value pos">${fmtUsd(projCash)}</div><div class="note">Includes $50,000 Dec 28 exchange</div></div>
-          <div class="card"><div class="label">Core 401(k) Post-Transfer</div><div class="value">${fmtUsd(g.core401kPostSettlementUsd)}</div><div class="note">TARGET RET 2040</div></div>
-          <div class="card"><div class="label">2x Starter Slots</div><div class="value warn">${g.activeSlots} / ${g.maxOpenSlots} Open</div><div class="note">${fmtUsd(g.slotSizeUsd)}/slot | ${g.stopLossPct}% stop (${fmtUsd(g.maxRiskPerSlotUsd)} risk)</div></div>
-        `;
+      document.getElementById("summaryGrid").innerHTML = `
+        <div class="card"><div class="label">BrokerageLink Settled Cash</div><div class="value">${fmtUsd(g.brokerageLinkSettledCashUsd)}</div><div class="note">+ ${fmtUsd(g.brokerageLinkPendingActivityUsd)} pending activity</div></div>
+        <div class="card"><div class="label">Projected Tue Cash</div><div class="value pos">${fmtUsd(projCash)}</div><div class="note">Includes $50,000 Dec 28 exchange</div></div>
+        <div class="card"><div class="label">Core 401(k) Post-Transfer</div><div class="value">${fmtUsd(g.core401kPostSettlementUsd)}</div><div class="note">TARGET RET 2040</div></div>
+        <div class="card"><div class="label">2x Starter Slots</div><div class="value warn">${g.activeSlots} / ${g.maxOpenSlots} Open</div><div class="note">${fmtUsd(g.slotSizeUsd)}/slot | ${g.stopLossPct}% stop (${fmtUsd(g.maxRiskPerSlotUsd)} risk)</div></div>
+      `;
 
-        document.getElementById("holdingsBody").innerHTML = data.holdings.map(h => `
+      // Optionally refresh live quotes for unique tickers in holdings + restingOrders
+      const liveQuotes = {};
+      if (refreshQuotes) {
+        const syms = [...new Set([...data.holdings.map(h => h.ticker), ...data.restingOrders.map(o => o.ticker)])];
+        await Promise.all(syms.map(async sym => {
+          try {
+            const qr = await fetch(`/api/board/quote?symbol=${encodeURIComponent(sym)}&refresh=true`);
+            const q = await qr.json();
+            if (q && q.price != null && Number(q.price) > 0) liveQuotes[sym] = Number(q.price);
+          } catch (_) {}
+        }));
+      }
+
+      document.getElementById("holdingsBody").innerHTML = data.holdings.map(h => {
+        const px = liveQuotes[h.ticker] ?? h.lastPrice;
+        const val = h.shares != null && px != null ? h.shares * px : h.marketValue;
+        const pnlPct = h.avgCost && px != null ? ((px - h.avgCost) / h.avgCost) * 100 : h.unrealizedPct;
+        return `
           <tr>
             <td>${escapeHtml(h.account)}</td><td><strong>${escapeHtml(h.ticker)}</strong></td>
-            <td>${h.shares ?? "—"}</td><td>${fmtUsd(h.avgCost)}</td><td>${fmtUsd(h.lastPrice)}</td>
-            <td>${fmtUsd(h.marketValue)}</td>
-            <td class="${h.unrealizedPct == null ? "" : (h.unrealizedPct >= 0 ? "pos" : "neg")}">${fmtPct(h.unrealizedPct)}</td>
+            <td>${h.shares ?? "—"}</td><td>${fmtUsd(h.avgCost)}</td><td>${fmtUsd(px)}</td>
+            <td>${fmtUsd(val)}</td>
+            <td class="${pnlPct == null ? "" : (pnlPct >= 0 ? "pos" : "neg")}">${fmtPct(pnlPct)}</td>
             <td style="color:var(--muted)">${escapeHtml(h.note)}</td>
             <td><button class="btn-amber" onclick="runPortfolioGutCheck('${escapeHtml(h.ticker)}', null, this)">Gut-Check</button></td>
           </tr>
-        `).join("");
+        `;
+      }).join("");
 
-        document.getElementById("ordersBody").innerHTML = data.restingOrders.map(o => {
-          const diff = o.triggerPrice - o.currentPrice;
-          const pct = (diff / o.currentPrice) * 100;
-          return `
-            <tr>
-              <td>${escapeHtml(o.account)}</td><td><strong>${escapeHtml(o.ticker)}</strong></td><td>${escapeHtml(o.action)}</td><td>${o.qty}</td>
-              <td>${fmtUsd(o.triggerPrice)}</td><td>${fmtUsd(o.currentPrice)}</td>
-              <td class="${diff >= 0 ? "pos" : "neg"}">${diff >= 0 ? "+" : ""}${fmtUsd(diff)}</td>
-              <td class="${pct >= 0 ? "pos" : "neg"}">${fmtPct(pct)}</td>
-              <td style="color:var(--muted)">${escapeHtml(o.note)}</td>
-              <td><button class="btn-amber" onclick="runPortfolioGutCheck('${escapeHtml(o.ticker)}', ${o.triggerPrice}, this)">Gut-Check</button></td>
-            </tr>
-          `;
-        }).join("");
-
-        document.getElementById("transfersBody").innerHTML = data.pendingTransfers.map(t => `
+      document.getElementById("ordersBody").innerHTML = data.restingOrders.map(o => {
+        const px = liveQuotes[o.ticker] ?? o.currentPrice;
+        const diff = o.triggerPrice - px;
+        const pct = (diff / px) * 100;
+        return `
           <tr>
-            <td><strong>#${escapeHtml(t.confirmation)}</strong></td><td>${escapeHtml(t.description)}</td><td>${fmtUsd(t.amount)}</td>
-            <td>${escapeHtml(t.pricesAt)}</td><td>${escapeHtml(t.settles)}</td>
+            <td>${escapeHtml(o.account)}</td><td><strong>${escapeHtml(o.ticker)}</strong></td><td>${escapeHtml(o.action)}</td><td>${o.qty}</td>
+            <td>${fmtUsd(o.triggerPrice)}</td><td>${fmtUsd(px)}</td>
+            <td class="${diff >= 0 ? "pos" : "neg"}">${diff >= 0 ? "+" : ""}${fmtUsd(diff)}</td>
+            <td class="${pct >= 0 ? "pos" : "neg"}">${fmtPct(pct)}</td>
+            <td style="color:var(--muted)">${escapeHtml(o.note)}</td>
+            <td><button class="btn-amber" onclick="runPortfolioGutCheck('${escapeHtml(o.ticker)}', ${o.triggerPrice}, this)">Gut-Check</button></td>
           </tr>
-        `).join("");
-      });
+        `;
+      }).join("");
+
+      document.getElementById("transfersBody").innerHTML = data.pendingTransfers.map(t => `
+        <tr>
+          <td><strong>#${escapeHtml(t.confirmation)}</strong></td><td>${escapeHtml(t.description)}</td><td>${fmtUsd(t.amount)}</td>
+          <td>${escapeHtml(t.pricesAt)}</td><td>${escapeHtml(t.settles)}</td>
+        </tr>
+      `).join("");
+
+      lastFetchMs = Date.now();
+      updateAge();
+    }
+
+    loadPortfolio(true);
+    toggleAutoRefresh();
+    tickTimer = setInterval(updateAge, 1000);
   </script>
 </body>
 </html>

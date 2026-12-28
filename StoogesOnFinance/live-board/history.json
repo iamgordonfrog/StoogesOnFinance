@@ -599,8 +599,8 @@
   "tab" : "LONG_TERM",
   "anchorPrice" : 760.19,
   "consensus" : {
-    "6mo" : 875.00,
-    "1yr" : 1020.00,
+    "6mo" : 875.0,
+    "1yr" : 1020.0,
     "1.5yr" : 1143.33,
     "2yr" : 1286.67
   },
@@ -623,5 +623,95 @@
       "1.5yr" : 1200.0,
       "2yr" : 1380.0
     }
+  }
+}, {
+  "timestamp" : "2026-12-28T02:28:08.675914Z",
+  "ticker" : "ETHU/ETH-USD",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 1558.55,
+  "consensus" : {
+    "1d" : 1560.0,
+    "7d" : 1570.0,
+    "30d" : 1646.67
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 1562.5,
+      "7d" : 1595.0,
+      "30d" : 1650.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 1555.0,
+      "7d" : 1520.0,
+      "30d" : 1640.0
+    },
+    "Agent_Quant" : {
+      "1d" : 1562.5,
+      "7d" : 1595.0,
+      "30d" : 1650.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T02:40:14.915574Z",
+  "ticker" : "ETHU/ETH-USD",
+  "tab" : "TACTICAL",
+  "anchorPrice" : 1560.78,
+  "consensus" : {
+    "1d" : 1562.07,
+    "7d" : 1624.17,
+    "30d" : 1560.0
+  },
+  "agentTargets" : {
+    "Agent_Macro" : {
+      "1d" : 1558.2,
+      "7d" : 1612.5,
+      "30d" : 1450.0
+    },
+    "Agent_Fundamentals" : {
+      "1d" : 1555.5,
+      "7d" : 1620.0,
+      "30d" : 1740.0
+    },
+    "Agent_Quant" : {
+      "1d" : 1572.5,
+      "7d" : 1640.0,
+      "30d" : 1490.0
+    }
+  }
+}, {
+  "timestamp" : "2026-12-28T02:41:32.633036Z",
+  "ticker" : "ETHU/ETH-USD",
+  "etf" : "ETHU",
+  "tab" : "GUT_CHECK",
+  "anchorPrice" : 9.03,
+  "undPrice" : 1562.4,
+  "verdict" : "BE_COOL",
+  "impulse" : "Checking if I should stay cool or adjust my position.",
+  "limitPrice" : "",
+  "consensus" : {
+    "verdict" : "BE_COOL"
+  },
+  "agentTargets" : {
+    "Agent_Macro" : "BE_COOL",
+    "Agent_Fundamentals" : "BE_COOL",
+    "Agent_Quant" : "BE_COOL"
+  }
+}, {
+  "timestamp" : "2026-12-28T02:42:30.815321Z",
+  "ticker" : "MU/MU",
+  "etf" : "MU",
+  "tab" : "GUT_CHECK",
+  "anchorPrice" : 757.34,
+  "undPrice" : 757.34,
+  "verdict" : "BE_COOL",
+  "impulse" : "Checking MU against my portfolio plan.",
+  "limitPrice" : "889",
+  "consensus" : {
+    "verdict" : "BE_COOL"
+  },
+  "agentTargets" : {
+    "Agent_Macro" : "STICK_WITH_LIMIT",
+    "Agent_Fundamentals" : "BE_COOL",
+    "Agent_Quant" : "BE_COOL"
   }
 } ]
